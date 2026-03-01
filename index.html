@@ -1,0 +1,2751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1C3A2E">
+<meta name="description" content="KURA — Your complete student life companion. By Sematech Developers.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KURA">
+<title>KURA — Student Life Network</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ================================================================
+   KURA — DESIGN SYSTEM
+   Phase 1: Full mobile-first responsive layout
+   Phase 2: Real data persistence via localStorage
+   ================================================================ */
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --forest: #1C3A2E;
+  --moss:   #2D5A3D;
+  --leaf:   #4A8C5C;
+  --mint:   #A8D5B5;
+  --cream:  #F5F0E8;
+  --amber:  #D4A843;
+  --gold:   #F0C040;
+  --bark:   #6B4E35;
+  --sand:   #E8DCC8;
+  --white:  #FAFAF7;
+  --text:   #1C2B1E;
+  --muted:  #6B7D6E;
+  --danger: #C0392B;
+  --radius: 14px;
+  --shadow: 0 2px 12px rgba(28,58,46,0.10);
+  --shadow-lg: 0 8px 32px rgba(28,58,46,0.16);
+  /* Layout tokens updated by JS on resize */
+  --sidebar-w: 72px;
+  --bottom-h: 0px;
+}
+
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  height: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 4px; }
+
+/* ── TYPOGRAPHY ── */
+.f-serif { font-family: 'Fraunces', serif; }
+
+/* ================================================================
+   SHELL — renders differently on mobile vs desktop
+   Desktop: fixed sidebar on left, content fills right
+   Mobile: content fills full width, fixed bottom nav
+   ================================================================ */
+
+#shell {
+  display: none; /* set to block by JS after login */
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+}
+
+/* Sidebar — desktop only */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--forest);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0 16px;
+  gap: 4px;
+  z-index: 300;
+}
+.sb-logo {
+  font-family: 'Fraunces', serif;
+  font-size: 22px; font-weight: 900;
+  color: var(--gold);
+  margin-bottom: 12px;
+  cursor: pointer;
+  letter-spacing: -1px;
+}
+.sb-btn {
+  width: 46px; height: 46px;
+  border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; border: none; background: transparent;
+  color: rgba(255,255,255,0.42);
+  font-size: 19px;
+  transition: all 0.18s;
+  position: relative;
+}
+.sb-btn:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.8); }
+.sb-btn.active { background: var(--amber); color: var(--forest); }
+.sb-dot {
+  position: absolute; top: 7px; right: 7px;
+  width: 7px; height: 7px;
+  background: var(--gold); border-radius: 50%;
+  border: 2px solid var(--forest);
+}
+.sb-spacer { flex: 1; }
+.sb-avatar {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: var(--amber);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; color: var(--forest);
+  cursor: pointer; border: 2px solid rgba(255,255,255,0.18);
+  margin-top: 6px;
+}
+
+/* Bottom nav — mobile only */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--forest);
+  z-index: 300;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.bottom-nav-inner {
+  display: flex;
+  height: 60px;
+}
+.bn-btn {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 3px;
+  border: none; background: transparent;
+  color: rgba(255,255,255,0.4);
+  cursor: pointer;
+  transition: color 0.18s;
+  font-size: 10px; font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  position: relative;
+}
+.bn-btn .bn-icon { font-size: 20px; line-height: 1; }
+.bn-btn.active { color: var(--gold); }
+.bn-dot {
+  position: absolute; top: 8px; right: calc(50% - 12px);
+  width: 6px; height: 6px;
+  background: var(--gold); border-radius: 50%;
+}
+
+/* Main content area */
+.main {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  left: var(--sidebar-w); /* overridden to 0 on mobile via media query */
+  display: flex;
+  overflow: hidden;
+}
+
+/* Desktop: sidebar pushes content right */
+@media (min-width: 769px) {
+  :root { --sidebar-w: 72px; }
+}
+
+/* Scrollable content column */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 28px 32px;
+}
+
+/* Right panel — desktop only */
+.right-panel {
+  width: 272px;
+  background: var(--white);
+  border-left: 1px solid var(--sand);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex-shrink: 0;
+  padding: 24px 18px;
+}
+
+/* ================================================================
+   MOBILE RESPONSIVE OVERRIDES  (≤ 768px)
+   ================================================================ */
+@media (max-width: 768px) {
+  :root { --sidebar-w: 0px; }
+  .sidebar { display: none; }
+  .bottom-nav { display: block; }
+  .right-panel { display: none; }
+  .main {
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+  .content {
+    padding: 20px 16px 24px;
+  }
+  .grid-4 { grid-template-columns: 1fr 1fr !important; }
+  .grid-3 { grid-template-columns: 1fr 1fr !important; }
+  .home-cols { grid-template-columns: 1fr !important; }
+  .people-grid { grid-template-columns: 1fr 1fr !important; }
+  .page-title { font-size: 22px !important; }
+  .page-header { flex-wrap: wrap; gap: 10px; }
+  .toast-wrap { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal {
+    border-radius: 22px 22px 0 0;
+    max-height: 92dvh;
+    padding: 8px 20px 32px;
+  }
+  .modal::before {
+    content: '';
+    display: block;
+    width: 36px; height: 4px;
+    background: var(--sand);
+    border-radius: 2px;
+    margin: 16px auto 16px;
+  }
+  .opp-card-inner { flex-direction: column !important; }
+  .opp-match { text-align: left !important; margin-left: 0 !important; }
+  .filter-scroll { overflow-x: auto !important; flex-wrap: nowrap !important; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .filter-scroll::-webkit-scrollbar { display: none; }
+}
+
+@media (max-width: 420px) {
+  .grid-4 { grid-template-columns: 1fr 1fr !important; }
+  .people-grid { grid-template-columns: 1fr !important; }
+  .stat-value { font-size: 22px !important; }
+  .page-title { font-size: 20px !important; }
+  .content { padding: 16px 14px 20px; }
+  .match-card { padding: 14px 12px; }
+  .tribe-card { padding: 14px; }
+}
+
+/* ================================================================
+   SCREENS
+   ================================================================ */
+.screen { display: none; }
+.screen.active { display: block; animation: fadeUp 0.28s ease; }
+
+/* ================================================================
+   ONBOARDING
+   ================================================================ */
+#onboarding {
+  position: fixed; inset: 0;
+  background: var(--forest);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  z-index: 999;
+}
+#onboarding.hidden { display: none; }
+
+.ob-card {
+  background: var(--cream);
+  border-radius: 22px;
+  padding: 36px 28px;
+  width: 100%; max-width: 440px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.32);
+}
+@media (max-width: 480px) {
+  .ob-card { padding: 28px 20px; border-radius: 20px; }
+}
+
+.ob-dots { display: flex; gap: 5px; margin-bottom: 26px; }
+.ob-dot { height: 4px; border-radius: 2px; background: var(--sand); flex: 1; transition: all 0.3s; }
+.ob-dot.done { background: var(--amber); }
+.ob-dot.active { background: var(--forest); flex: 2; }
+
+/* ── LOGIN / REGISTER ── */
+#auth-screen {
+  position: fixed; inset: 0;
+  background: var(--forest);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  z-index: 998;
+}
+#auth-screen.hidden { display: none !important; }
+.auth-card {
+  background: var(--cream);
+  border-radius: 22px;
+  padding: 36px 28px;
+  width: 100%; max-width: 420px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.32);
+}
+.auth-tab-row { display: flex; background: var(--sand); border-radius: 10px; padding: 4px; margin-bottom: 24px; }
+.auth-tab {
+  flex: 1; padding: 8px; border-radius: 7px;
+  border: none; background: transparent;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  color: var(--muted); cursor: pointer; transition: all 0.2s;
+}
+.auth-tab.active { background: var(--white); color: var(--forest); box-shadow: var(--shadow); }
+
+/* ================================================================
+   COMPONENTS
+   ================================================================ */
+
+/* Cards */
+.card {
+  background: var(--white); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--shadow);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.card-hov:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.card-forest { background: var(--forest); color: var(--white); }
+.card-amber { background: linear-gradient(135deg, var(--amber), var(--gold)); color: var(--forest); }
+.card-moss { background: var(--moss); color: var(--white); }
+
+/* Grids */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+
+/* Stat card */
+.stat-card { background: var(--white); border-radius: var(--radius); padding: 16px 14px; box-shadow: var(--shadow); }
+.stat-label { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+.stat-value { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 700; color: var(--forest); line-height: 1; }
+.stat-delta { font-size: 11px; color: var(--leaf); margin-top: 4px; font-weight: 500; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 16px; border-radius: 10px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  cursor: pointer; border: none; transition: all 0.18s;
+  white-space: nowrap; line-height: 1;
+}
+.btn-primary { background: var(--forest); color: var(--white); }
+.btn-primary:active, .btn-primary:hover { background: var(--moss); }
+.btn-amber { background: var(--amber); color: var(--forest); font-weight: 600; }
+.btn-amber:active, .btn-amber:hover { background: var(--gold); }
+.btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--sand); }
+.btn-ghost:active, .btn-ghost:hover { background: var(--sand); color: var(--text); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+.btn-full { width: 100%; justify-content: center; }
+
+/* Pills */
+.pill { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+.pill-green { background: rgba(74,140,92,0.12); color: var(--leaf); }
+.pill-amber { background: rgba(212,168,67,0.15); color: #8a6210; }
+.pill-red   { background: rgba(192,57,43,0.10); color: var(--danger); }
+.pill-bark  { background: rgba(107,78,53,0.10); color: var(--bark); }
+.pill-blue  { background: rgba(59,130,246,0.10); color: #2563eb; }
+
+/* Avatar */
+.avatar { border-radius: 11px; background: var(--mint); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--forest); flex-shrink: 0; }
+.av-xs { width: 28px; height: 28px; font-size: 10px; border-radius: 7px; }
+.av-sm { width: 34px; height: 34px; font-size: 12px; border-radius: 9px; }
+.av-md { width: 42px; height: 42px; font-size: 15px; border-radius: 11px; }
+.av-lg { width: 56px; height: 56px; font-size: 20px; border-radius: 13px; }
+.av-xl { width: 70px; height: 70px; font-size: 25px; border-radius: 16px; }
+
+/* Progress */
+.progress-bar { height: 6px; background: var(--sand); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--leaf), var(--amber)); transition: width 0.8s ease; }
+
+/* Input */
+.input {
+  width: 100%; padding: 10px 13px;
+  border: 1.5px solid var(--sand); border-radius: 10px;
+  font-family: 'DM Sans', sans-serif; font-size: 15px;
+  background: var(--white); color: var(--text);
+  outline: none; transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+.input:focus { border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(74,140,92,0.08); }
+textarea.input { resize: vertical; min-height: 80px; }
+select.input { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236B7D6E'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+.input-label { font-size: 13px; color: var(--muted); font-weight: 500; margin-bottom: 6px; }
+.input-group { display: flex; flex-direction: column; gap: 4px; }
+
+/* Divider */
+.divider { height: 1px; background: var(--sand); margin: 14px 0; }
+
+/* Page header */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; gap: 12px; }
+.page-title { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700; color: var(--forest); line-height: 1.2; }
+.page-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.section-title { font-family: 'Fraunces', serif; font-size: 16px; font-weight: 700; color: var(--forest); margin-bottom: 12px; }
+
+/* Feed item */
+.feed-item { display: flex; gap: 12px; padding: 14px; border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); cursor: pointer; transition: all 0.18s; }
+.feed-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+.feed-item:active { transform: scale(0.99); }
+
+/* Tribe card */
+.tribe-card { border-radius: var(--radius); padding: 16px; background: var(--white); box-shadow: var(--shadow); border-left: 4px solid var(--leaf); transition: all 0.18s; }
+
+/* Opp card */
+.opp-card { border-radius: var(--radius); padding: 16px; background: var(--white); box-shadow: var(--shadow); }
+
+/* Match card */
+.match-card { border-radius: var(--radius); padding: 16px; background: var(--white); box-shadow: var(--shadow); text-align: center; transition: all 0.18s; }
+.match-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+/* Scroll X */
+.scroll-x { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.scroll-x::-webkit-scrollbar { display: none; }
+
+/* Animations */
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+.live-dot { width: 8px; height: 8px; background: #22C55E; border-radius: 50%; animation: pulse 2s infinite; display: inline-block; flex-shrink: 0; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.fade-up { animation: fadeUp 0.32s ease forwards; }
+
+/* Toast */
+.toast-wrap { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column-reverse; gap: 8px; pointer-events: none; min-width: 260px; max-width: calc(100vw - 32px); }
+.toast { background: var(--forest); color: white; padding: 11px 16px; border-radius: 11px; font-size: 14px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,0.22); animation: fadeUp 0.28s ease; display: flex; align-items: center; gap: 8px; }
+.toast.error { border-left: 3px solid var(--danger); }
+.toast.ok { border-left: 3px solid var(--gold); }
+
+/* Modal */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(28,58,46,0.52); backdrop-filter: blur(4px); z-index: 500; display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal-backdrop.open { display: flex; }
+.modal { background: var(--cream); border-radius: 20px; padding: 28px; width: 100%; max-width: 460px; box-shadow: 0 24px 80px rgba(0,0,0,0.28); animation: fadeUp 0.28s ease; max-height: 90vh; overflow-y: auto; }
+.modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.modal-title { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 700; color: var(--forest); }
+.modal-x { background: var(--sand); border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+
+/* Interest tags */
+.int-tag { padding: 8px 13px; border-radius: 20px; font-size: 13px; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; font-weight: 500; transition: all 0.18s; background: var(--sand); color: var(--text); }
+.int-tag.sel { background: var(--forest); color: white; }
+
+/* Post detail overlay */
+.post-overlay { position: fixed; inset: 0; background: rgba(28,58,46,0.55); backdrop-filter: blur(4px); z-index: 600; display: none; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; }
+.post-overlay.open { display: flex; }
+.post-detail { background: var(--cream); border-radius: 20px; width: 100%; max-width: 560px; padding: 24px; box-shadow: 0 24px 80px rgba(0,0,0,0.28); animation: fadeUp 0.28s ease; margin: auto; }
+@media (max-width: 768px) {
+  .post-overlay { align-items: flex-end; padding: 0; }
+  .post-detail { border-radius: 20px 20px 0 0; max-height: 92dvh; overflow-y: auto; }
+}
+
+/* ── DM / MESSAGES ── */
+.dm-overlay { position:fixed; inset:0; background:rgba(28,58,46,0.55); backdrop-filter:blur(4px); z-index:700; display:none; align-items:flex-end; justify-content:flex-end; }
+.dm-overlay.open { display:flex; }
+.dm-panel { background:var(--cream); width:100%; max-width:400px; height:100vh; height:100dvh; display:flex; flex-direction:column; box-shadow:var(--shadow-lg); animation:slideInRight 0.28s ease; }
+@keyframes slideInRight { from { transform:translateX(100%); } to { transform:translateX(0); } }
+.dm-header { background:var(--forest); padding:16px 20px; display:flex; align-items:center; gap:12px; flex-shrink:0; padding-top:calc(16px + env(safe-area-inset-top,0px)); }
+.dm-list { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
+.dm-msg { max-width:78%; padding:10px 14px; border-radius:14px; font-size:14px; line-height:1.5; }
+.dm-msg.mine { background:var(--forest); color:white; align-self:flex-end; border-bottom-right-radius:4px; }
+.dm-msg.theirs { background:var(--white); color:var(--text); align-self:flex-start; border-bottom-left-radius:4px; box-shadow:var(--shadow); }
+.dm-input-row { padding:12px 16px; background:var(--white); border-top:1px solid var(--sand); display:flex; gap:8px; flex-shrink:0; padding-bottom:calc(12px + env(safe-area-inset-bottom,0px)); }
+.conv-item { display:flex; align-items:center; gap:12px; padding:12px; border-radius:var(--radius); background:var(--white); cursor:pointer; transition:all 0.18s; box-shadow:var(--shadow); }
+.conv-item:hover { transform:translateY(-1px); box-shadow:var(--shadow-lg); }
+.unread-dot { width:8px; height:8px; background:var(--amber); border-radius:50%; flex-shrink:0; }
+@media (max-width:768px) { .dm-panel { max-width:100%; } }
+
+/* ── ASK KURA Q&A ── */
+.q-card { background:var(--white); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); cursor:pointer; transition:all 0.18s; border-left:3px solid var(--sand); }
+.q-card:hover { transform:translateY(-1px); box-shadow:var(--shadow-lg); border-left-color:var(--leaf); }
+.q-card.solved { border-left-color:var(--amber); }
+.vote-btn { background:var(--sand); border:none; border-radius:8px; padding:6px 10px; cursor:pointer; font-size:13px; font-weight:600; color:var(--forest); transition:all 0.18s; display:flex; align-items:center; gap:4px; }
+.vote-btn:hover { background:var(--mint); }
+.vote-btn.voted { background:var(--leaf); color:white; }
+.answer-card { background:var(--sand); border-radius:12px; padding:14px; }
+.answer-card.accepted { background:rgba(74,140,92,0.12); border:1.5px solid var(--leaf); }
+
+/* ── TRIBE CHAT ── */
+.chat-overlay { position:fixed; inset:0; background:rgba(28,58,46,0.55); backdrop-filter:blur(4px); z-index:700; display:none; align-items:flex-end; justify-content:flex-end; }
+.chat-overlay.open { display:flex; }
+.chat-panel { background:var(--cream); width:100%; max-width:420px; height:100vh; height:100dvh; display:flex; flex-direction:column; box-shadow:var(--shadow-lg); animation:slideInRight 0.28s ease; }
+.chat-messages { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; -webkit-overflow-scrolling:touch; }
+.chat-msg { display:flex; gap:8px; }
+.chat-msg.mine { flex-direction:row-reverse; }
+.chat-bubble { max-width:75%; padding:9px 13px; border-radius:14px; font-size:14px; line-height:1.5; }
+.chat-msg.mine .chat-bubble { background:var(--forest); color:white; border-bottom-right-radius:4px; }
+.chat-msg.theirs .chat-bubble { background:var(--white); color:var(--text); border-bottom-left-radius:4px; box-shadow:var(--shadow); }
+.chat-input-row { padding:12px 16px; background:var(--white); border-top:1px solid var(--sand); display:flex; gap:8px; flex-shrink:0; padding-bottom:calc(12px + env(safe-area-inset-bottom,0px)); }
+@media (max-width:768px) { .chat-panel { max-width:100%; } }
+
+/* ── PAST PAPERS ── */
+.paper-card { background:var(--white); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); display:flex; align-items:center; gap:14px; cursor:pointer; transition:all 0.18s; }
+.paper-card:hover { transform:translateY(-1px); box-shadow:var(--shadow-lg); }
+.paper-icon { width:48px; height:48px; border-radius:12px; background:rgba(74,140,92,0.1); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.paper-meta { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+
+/* ── EVENTS ── */
+.event-card { background:var(--white); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); cursor:pointer; transition:all 0.18s; border-top:3px solid var(--amber); }
+.event-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+.event-date-badge { background:var(--forest); color:white; border-radius:10px; padding:8px 12px; text-align:center; flex-shrink:0; min-width:52px; }
+
+/* ── LEADERBOARD ── */
+.lb-row { display:flex; align-items:center; gap:14px; padding:12px 16px; background:var(--white); border-radius:var(--radius); box-shadow:var(--shadow); }
+.lb-rank { font-family:'Fraunces',serif; font-size:20px; font-weight:900; color:var(--muted); min-width:28px; }
+.lb-rank.gold { color:#F0A500; }
+.lb-rank.silver { color:#9E9E9E; }
+.lb-rank.bronze { color:#CD7F32; }
+
+/* ── NOTIFICATIONS PANEL ── */
+.notif-overlay { position:fixed; inset:0; background:rgba(28,58,46,0.45); backdrop-filter:blur(3px); z-index:800; display:none; justify-content:flex-end; }
+.notif-overlay.open { display:flex; }
+.notif-panel { background:var(--cream); width:320px; height:100vh; height:100dvh; overflow-y:auto; box-shadow:var(--shadow-lg); animation:slideInRight 0.24s ease; padding:24px 16px; padding-top:calc(24px + env(safe-area-inset-top,0px)); }
+.notif-item { display:flex; gap:12px; padding:12px; border-radius:12px; background:var(--white); margin-bottom:8px; cursor:pointer; transition:all 0.18s; }
+.notif-item.unread { background:rgba(212,168,67,0.1); border-left:3px solid var(--amber); }
+.notif-dot { width:8px; height:8px; background:var(--amber); border-radius:50%; flex-shrink:0; margin-top:4px; }
+@media (max-width:768px) { .notif-panel { width:100%; } }
+
+/* Utilities */
+.flex { display: flex; } .flex-col { flex-direction: column; }
+.items-center { align-items: center; } .items-start { align-items: flex-start; }
+.justify-between { justify-content: space-between; } .justify-center { justify-content: center; }
+.flex-wrap { flex-wrap: wrap; } .flex-1 { flex: 1; } .w-full { width: 100%; }
+.text-sm { font-size: 13px; } .text-xs { font-size: 11px; }
+.text-muted { color: var(--muted); } .text-forest { color: var(--forest); }
+.text-white { color: white; } .text-amber { color: var(--amber); }
+.text-right { text-align: right; } .text-center { text-align: center; }
+.font-bold { font-weight: 700; } .font-semibold { font-weight: 600; } .font-medium { font-weight: 500; }
+.gap-4{gap:4px} .gap-6{gap:6px} .gap-8{gap:8px} .gap-10{gap:10px} .gap-12{gap:12px} .gap-14{gap:14px} .gap-16{gap:16px} .gap-20{gap:20px}
+.mt-4{margin-top:4px} .mt-6{margin-top:6px} .mt-8{margin-top:8px} .mt-10{margin-top:10px} .mt-12{margin-top:12px} .mt-14{margin-top:14px} .mt-16{margin-top:16px} .mt-20{margin-top:20px} .mt-24{margin-top:24px}
+.mb-4{margin-bottom:4px} .mb-6{margin-bottom:6px} .mb-8{margin-bottom:8px} .mb-10{margin-bottom:10px} .mb-12{margin-bottom:12px} .mb-16{margin-bottom:16px} .mb-20{margin-bottom:20px}
+.p-12{padding:12px} .p-16{padding:16px}
+.relative{position:relative} .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ================================================================
+     AUTH SCREEN (Login / Register)
+     ================================================================ -->
+<div id="auth-screen" class="hidden">
+  <div class="auth-card fade-up">
+    <div class="flex items-center gap-8 mb-20">
+      <div class="f-serif" style="font-size:30px;font-weight:900;color:var(--forest)">kura</div>
+      <span class="pill pill-green" style="font-size:10px">by Sematech</span>
+    </div>
+
+    <!-- Tab switcher -->
+    <div class="auth-tab-row">
+      <button class="auth-tab active" id="tab-login-btn" onclick="authTab('login')">Log In</button>
+      <button class="auth-tab" id="tab-reg-btn" onclick="authTab('register')">Sign Up</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form">
+      <div class="flex flex-col gap-12">
+        <div class="input-group">
+          <div class="input-label">Email</div>
+          <input class="input" id="l-email" type="email" placeholder="you@university.ac.ug" autocomplete="email">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Password</div>
+          <input class="input" id="l-pass" type="password" placeholder="Your password" autocomplete="current-password">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full mt-20" onclick="doLogin()">Log In to KURA</button>
+      <div class="text-center text-xs text-muted mt-12">
+        Demo account: <strong>demo@kura.app</strong> / <strong>demo1234</strong>
+      </div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="register-form" class="hidden">
+      <div class="flex flex-col gap-10">
+        <div class="grid-2" style="gap:10px">
+          <div class="input-group"><div class="input-label">Full Name</div><input class="input" id="r-name" placeholder="Amara Nakato"></div>
+          <div class="input-group"><div class="input-label">Username</div><input class="input" id="r-uname" placeholder="amara_n"></div>
+        </div>
+        <div class="input-group"><div class="input-label">Email</div><input class="input" id="r-email" type="email" placeholder="you@university.ac.ug"></div>
+        <div class="input-group"><div class="input-label">Password</div><input class="input" id="r-pass" type="password" placeholder="Min 6 characters"></div>
+        <div class="input-group"><div class="input-label">University</div><input class="input" id="r-uni" placeholder="e.g. Makerere University"></div>
+        <div class="grid-2" style="gap:10px">
+          <div class="input-group"><div class="input-label">Course</div><input class="input" id="r-course" placeholder="Computer Science"></div>
+          <div class="input-group">
+            <div class="input-label">Year</div>
+            <select class="input" id="r-year">
+              <option value="">Select...</option>
+              <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>5th Year+</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-amber btn-full mt-20" onclick="doRegister()">Create My Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     APP SHELL
+     ================================================================ -->
+<div id="shell">
+
+  <!-- DESKTOP SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-logo">k</div>
+    <button class="sb-btn" data-tab="home"          onclick="goTab('home')"          title="Home">⌂</button>
+    <button class="sb-btn"        data-tab="feed"          onclick="goTab('feed')"          title="Feed">📣</button>
+    <button class="sb-btn"        data-tab="people"        onclick="goTab('people')"        title="People">👥</button>
+    <button class="sb-btn"        data-tab="tribes"        onclick="goTab('tribes')"        title="Tribes">📚</button>
+    <button class="sb-btn"        data-tab="marketplace"   onclick="goTab('marketplace')"   title="Marketplace">🛒</button>
+    <button class="sb-btn"        data-tab="opportunities" onclick="goTab('opportunities')" title="Opportunities">✦<div class="sb-dot"></div></button>
+    <button class="sb-btn"        data-tab="askKura"       onclick="goTab('askKura')"       title="AskKURA Q&amp;A">💡</button>
+    <button class="sb-btn"        data-tab="papers"        onclick="goTab('papers')"        title="Past Papers">📄</button>
+    <button class="sb-btn"        data-tab="events"        onclick="goTab('events')"        title="Events">📅</button>
+    <button class="sb-btn"        data-tab="leaderboard"   onclick="goTab('leaderboard')"   title="Leaderboard">🏆</button>
+    <button class="sb-btn"        data-tab="messages"      onclick="goTab('messages')"      title="Messages">💬<div class="sb-dot" id="msg-dot" style="display:none"></div></button>
+    <button class="sb-btn"        data-tab="portfolio"     onclick="goTab('portfolio')"     title="Portfolio">◈</button>
+    <div class="sb-spacer"></div>
+    <button class="sb-btn" id="notif-btn" title="Notifications" onclick="openNotifPanel()">🔔<div class="sb-dot" id="notif-dot"></div></button>
+    <div class="sb-avatar" id="sb-av" onclick="goTab('portfolio')">A</div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="bn-btn" data-tab="home"          onclick="goTab('home')"><span class="bn-icon">⌂</span>Home</button>
+      <button class="bn-btn"        data-tab="askKura"       onclick="goTab('askKura')"><span class="bn-icon">💡</span>Ask</button>
+      <button class="bn-btn"        data-tab="tribes"        onclick="goTab('tribes')"><span class="bn-icon">📚</span>Tribes</button>
+      <button class="bn-btn"        data-tab="messages"      onclick="goTab('messages')"><span class="bn-icon">💬</span>DMs<div class="bn-dot" id="msg-dot-m" style="display:none"></div></button>
+      <button class="bn-btn"        data-tab="events"        onclick="goTab('events')"><span class="bn-icon">📅</span>Events</button>
+      <button class="bn-btn"        data-tab="portfolio"     onclick="goTab('portfolio')"><span class="bn-icon">◈</span>Profile</button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- SCROLLABLE CONTENT -->
+    <div class="content" id="content">
+
+      <!-- ── HOME ── -->
+      <div id="tab-home" class="screen">
+        <div class="page-header">
+          <div>
+            <div class="page-title f-serif" id="home-greeting">Good morning 🌱</div>
+            <div class="page-sub" id="home-sub"></div>
+          </div>
+          <button class="btn btn-amber" onclick="openModal('compose-modal')">+ Post</button>
+        </div>
+
+        <div class="grid-4 mb-20" id="home-stats">
+          <div class="stat-card"><div class="stat-label">Study Streak</div><div class="stat-value f-serif" id="stat-streak">0d</div><div class="stat-delta">🔥 Keep going!</div></div>
+          <div class="stat-card"><div class="stat-label">Posts</div><div class="stat-value f-serif" id="stat-posts">0</div><div class="stat-delta">+10 pts each</div></div>
+          <div class="stat-card"><div class="stat-label">Connections</div><div class="stat-value f-serif" id="stat-connections">0</div><div class="stat-delta">Grow your network</div></div>
+          <div class="stat-card"><div class="stat-label">KURA Points</div><div class="stat-value f-serif" id="stat-points">100</div><div class="stat-delta">Keep earning!</div></div>
+        </div>
+
+        <div class="grid-2 home-cols" style="gap:18px">
+          <div>
+            <div class="section-title">Recent Activity</div>
+            <div class="flex flex-col gap-10" id="home-feed"></div>
+            <button class="btn btn-ghost btn-full mt-12" onclick="goTab('feed')" style="font-size:13px">See All Posts →</button>
+          </div>
+          <div>
+            <div class="section-title">Top Opportunity</div>
+            <div class="card card-forest mb-16" id="home-top-opp">
+              <div style="font-size:11px;opacity:0.6;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">96% Match</div>
+              <div class="f-serif" style="font-size:17px;font-weight:700">Google Africa Scholarship</div>
+              <div style="font-size:13px;opacity:0.7;margin-top:4px">$5,000 · Deadline Mar 15</div>
+              <div style="background:rgba(255,255,255,0.1);border-radius:9px;padding:10px;margin:12px 0;font-size:12px">Your CS background + African student status aligns perfectly.</div>
+              <button class="btn btn-amber btn-full" onclick="goTab('opportunities')">Browse Opportunities →</button>
+            </div>
+            <div class="section-title">Your Tribe</div>
+            <div class="card" id="home-tribe">
+              <div class="text-muted text-sm">Join or create a tribe to see it here.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── FEED ── -->
+      <div id="tab-feed" class="screen">
+        <div class="page-header">
+          <div>
+            <div class="page-title f-serif">Campus Pulse</div>
+            <div class="page-sub">What's happening across universities</div>
+          </div>
+          <button class="btn btn-amber" onclick="openModal('compose-modal')">+ Post</button>
+        </div>
+        <div class="flex gap-8 mb-16 filter-scroll" id="feed-filters" style="flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary" onclick="filterFeed('all',this)">All</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterFeed('my-uni',this)">My Uni</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterFeed('study',this)">Study</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterFeed('marketplace',this)">Marketplace</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterFeed('support',this)">Support</button>
+        </div>
+        <div class="flex flex-col gap-12" id="feed-list"></div>
+      </div>
+
+      <!-- ── PEOPLE ── -->
+      <div id="tab-people" class="screen">
+        <div class="page-header">
+          <div>
+            <div class="page-title f-serif">Find Your People</div>
+            <div class="page-sub">Students matched to your profile</div>
+          </div>
+          <input class="input" id="people-search" placeholder="🔍 Search..." style="width:180px;font-size:13px" oninput="filterPeople(this.value)">
+        </div>
+        <div class="flex gap-8 mb-16 filter-scroll" id="people-filters" style="flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary" onclick="setPeopleFilter('all',this)">All</button>
+          <button class="btn btn-sm btn-ghost" onclick="setPeopleFilter('my-uni',this)">My Uni</button>
+          <button class="btn btn-sm btn-ghost" onclick="setPeopleFilter('connected',this)">Connected</button>
+        </div>
+        <div class="people-grid grid-3" id="people-grid"></div>
+      </div>
+
+      <!-- ── TRIBES ── -->
+      <div id="tab-tribes" class="screen">
+        <div class="page-header">
+          <div>
+            <div class="page-title f-serif">Study Tribes</div>
+            <div class="page-sub">Your accountability community</div>
+          </div>
+          <button class="btn btn-amber" onclick="openModal('create-tribe-modal')">+ Create</button>
+        </div>
+
+        <!-- Active session banner -->
+        <div id="session-banner" class="card card-moss mb-16 hidden" style="padding:14px 18px">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-12">
+              <div class="live-dot"></div>
+              <div>
+                <div class="f-serif" style="font-size:18px;font-weight:700;color:white">Session Active</div>
+                <div id="session-tribe-name" style="font-size:12px;opacity:0.7;color:white;margin-top:2px">Data Science Squad</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-12">
+              <div id="session-timer" class="f-serif" style="font-size:26px;font-weight:900;color:var(--gold)">00:00</div>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:white" onclick="endSession()">End</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">Your Tribes</div>
+        <div class="flex flex-col gap-12" id="my-tribes"></div>
+        <div class="section-title mt-20">Discover Tribes</div>
+        <div class="grid-2" id="discover-tribes"></div>
+      </div>
+
+      <!-- ── MARKETPLACE ── -->
+      <div id="tab-marketplace" class="screen">
+        <div class="page-header">
+          <div>
+            <div class="page-title f-serif">Marketplace</div>
+            <div class="page-sub">Buy, sell, and share with students</div>
+          </div>
+          <button class="btn btn-amber" onclick="openModal('list-modal')">+ List Item</button>
+        </div>
+        <div class="flex gap-8 mb-16 filter-scroll" id="mkt-filters" style="flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary" onclick="filterMarket('all',this)">All</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterMarket('textbooks',this)">📚 Textbooks</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterMarket('notes',this)">📝 Notes</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterMarket('tutoring',this)">🎓 Tutoring</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterMarket('equipment',this)">🛠 Equipment</button>
+        </div>
+        <div class="grid-2" id="market-grid"></div>
+      </div>
+
+      <!-- ── OPPORTUNITIES ── -->
+      <div id="tab-opportunities" class="screen">
+        <div class="page-header">
+          <div>
+            <div class="page-title f-serif">Opportunities</div>
+            <div class="page-sub" id="opp-sub">Scholarships, internships & more</div>
+          </div>
+          <span class="pill pill-green" style="padding:7px 12px;font-size:12px">AI matched</span>
+        </div>
+        <div class="card card-amber mb-16">
+          <div class="flex items-start gap-12">
+            <span style="font-size:22px">⚡</span>
+            <div>
+              <div class="f-serif" style="font-size:15px;font-weight:700">Your profile matches the top 15% of African CS scholarships</div>
+              <div class="text-sm mt-6" style="opacity:0.85">Complete your portfolio to unlock 3 more matches. Adding a research paper boosts your rate by 18%.</div>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-8 mb-16 filter-scroll" id="opp-filters" style="flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary" onclick="filterOpps('all',this)">All</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterOpps('scholarship',this)">Scholarship</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterOpps('internship',this)">Internship</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterOpps('grant',this)">Grant</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterOpps('fellowship',this)">Fellowship</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterOpps('competition',this)">Competition</button>
+        </div>
+        <div class="flex flex-col gap-12" id="opps-list"></div>
+      </div>
+
+      <!-- ── PORTFOLIO / PROFILE ── -->
+      <div id="tab-portfolio" class="screen">
+        <div class="page-header">
+          <div>
+            <div class="page-title f-serif">My Profile</div>
+            <div class="page-sub">Your living record of growth</div>
+          </div>
+          <div class="flex gap-8">
+          <button class="btn btn-ghost btn-sm" onclick="requestPushPermission()">🔔 Enable Push</button>
+          <button class="btn btn-ghost btn-sm" onclick="doLogout()">Log Out</button>
+        </div>
+        </div>
+
+        <!-- Profile hero -->
+        <div class="card card-forest mb-16">
+          <div class="flex items-center gap-16 mb-14">
+            <div class="avatar av-xl" id="pf-av" style="background:var(--amber)">
+              <span id="pf-av-letter" style="color:var(--forest);font-weight:900;font-size:26px">A</span>
+            </div>
+            <div class="flex-1">
+              <div class="f-serif" style="font-size:19px;font-weight:700" id="pf-name">—</div>
+              <div style="opacity:0.7;font-size:13px;margin-top:3px" id="pf-detail">—</div>
+              <div style="opacity:0.55;font-size:12px;margin-top:2px" id="pf-uni">—</div>
+            </div>
+            <div style="text-align:right">
+              <div class="f-serif" style="font-size:32px;font-weight:900;color:var(--gold)" id="pf-points">100</div>
+              <div style="opacity:0.55;font-size:11px">KURA points</div>
+            </div>
+          </div>
+          <div style="background:rgba(255,255,255,0.08);border-radius:9px;padding:10px">
+            <div style="font-size:11px;opacity:0.55;margin-bottom:6px">Profile completeness</div>
+            <div class="progress-bar" style="background:rgba(255,255,255,0.15)">
+              <div id="pf-progress" style="height:100%;border-radius:3px;background:var(--gold);width:40%;transition:width 0.8s"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Portfolio items -->
+        <div class="flex justify-between items-center mb-12">
+          <div class="section-title" style="margin:0">Achievements</div>
+          <button class="btn btn-sm btn-amber" onclick="openModal('add-port-modal')">+ Add</button>
+        </div>
+        <div class="flex flex-col gap-10 mb-20" id="port-items"></div>
+
+        <!-- Skills -->
+        <div class="section-title">Skills</div>
+        <div class="card" id="skills-card"></div>
+
+        <!-- Add skill -->
+        <div class="flex gap-8 mt-12" id="add-skill-form" style="display:none!important">
+          <input class="input flex-1" id="new-skill-name" placeholder="e.g. Python">
+          <input class="input" id="new-skill-level" type="number" min="1" max="100" placeholder="%" style="width:70px">
+          <button class="btn btn-primary" onclick="saveSkill()">Add</button>
+        </div>
+      </div>
+
+
+      <!-- ── MESSAGES ── -->
+      <div id="tab-messages" class="screen">
+        <div class="page-header">
+          <div><div class="page-title f-serif">Messages</div><div class="page-sub">Direct conversations</div></div>
+          <button class="btn btn-amber" onclick="openNewDM()">+ New DM</button>
+        </div>
+        <div class="flex flex-col gap-10" id="conv-list"></div>
+      </div>
+
+      <!-- ── ASK KURA ── -->
+      <div id="tab-askKura" class="screen">
+        <div class="page-header">
+          <div><div class="page-title f-serif">AskKURA</div><div class="page-sub">Get answers from students who've been there</div></div>
+          <button class="btn btn-amber" onclick="openModal('ask-modal')">+ Ask</button>
+        </div>
+        <div class="flex gap-8 mb-16 filter-scroll" id="ask-filters" style="flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary" onclick="filterAsk('all',this)">All</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterAsk('Computer Science',this)">💻 CS</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterAsk('Medicine',this)">🏥 Medicine</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterAsk('Law',this)">⚖️ Law</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterAsk('Engineering',this)">🔧 Engineering</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterAsk('Business',this)">📊 Business</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterAsk('unsolved',this)">🔴 Unsolved</button>
+        </div>
+        <div class="flex flex-col gap-12" id="ask-list"></div>
+      </div>
+
+      <!-- ── PAST PAPERS ── -->
+      <div id="tab-papers" class="screen">
+        <div class="page-header">
+          <div><div class="page-title f-serif">Past Papers</div><div class="page-sub">Exam papers by course, university & year</div></div>
+          <button class="btn btn-amber" onclick="openModal('upload-paper-modal')">+ Upload</button>
+        </div>
+        <div class="card card-forest mb-16" style="padding:14px 18px">
+          <div class="flex items-center gap-12">
+            <span style="font-size:24px">📚</span>
+            <div>
+              <div class="f-serif" style="font-size:15px;font-weight:700">Crowdsourced by students, for students</div>
+              <div class="text-sm mt-4" style="opacity:0.8">Upload papers you have. Download what you need. Every upload earns +50 KURA points.</div>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-8 mb-16 filter-scroll" id="papers-filters" style="flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary" onclick="filterPapers('all',this)">All</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterPapers('Computer Science',this)">💻 CS</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterPapers('Medicine',this)">🏥 Medicine</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterPapers('Law',this)">⚖️ Law</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterPapers('Engineering',this)">🔧 Engineering</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterPapers('Business',this)">📊 Business</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterPapers('Mathematics',this)">📐 Maths</button>
+        </div>
+        <div class="flex flex-col gap-10" id="papers-list"></div>
+      </div>
+
+      <!-- ── EVENTS ── -->
+      <div id="tab-events" class="screen">
+        <div class="page-header">
+          <div><div class="page-title f-serif">Campus Events</div><div class="page-sub">What's happening near you</div></div>
+          <button class="btn btn-amber" onclick="openModal('create-event-modal')">+ Post Event</button>
+        </div>
+        <div class="flex gap-8 mb-16 filter-scroll" id="ev-filters" style="flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary" onclick="filterEvents('all',this)">All</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterEvents('my-uni',this)">My Uni</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterEvents('hackathon',this)">💻 Hackathon</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterEvents('academic',this)">📖 Academic</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterEvents('social',this)">🎉 Social</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterEvents('sports',this)">⚽ Sports</button>
+        </div>
+        <div class="flex flex-col gap-12" id="events-list"></div>
+      </div>
+
+      <!-- ── LEADERBOARD ── -->
+      <div id="tab-leaderboard" class="screen">
+        <div class="page-header">
+          <div><div class="page-title f-serif">Leaderboard</div><div class="page-sub">Top students on KURA this month</div></div>
+        </div>
+        <div class="card card-amber mb-16" id="my-rank-card" style="padding:14px 18px">
+          <div class="flex items-center gap-12">
+            <span style="font-size:28px">🏅</span>
+            <div class="flex-1">
+              <div class="f-serif font-bold" style="font-size:16px" id="my-rank-text">Your Rank: —</div>
+              <div class="text-sm mt-4" id="my-rank-sub">Keep earning points to climb!</div>
+            </div>
+            <div class="f-serif" style="font-size:28px;font-weight:900" id="my-rank-pts">—</div>
+          </div>
+        </div>
+        <div class="flex gap-8 mb-16 filter-scroll" id="lb-filters" style="flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary" onclick="filterLB('all',this)">🌍 All</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterLB('my-uni',this)">🏫 My Uni</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterLB('helpers',this)">💡 Top Helpers</button>
+          <button class="btn btn-sm btn-ghost" onclick="filterLB('streak',this)">🔥 Streaks</button>
+        </div>
+        <div class="flex flex-col gap-8" id="lb-list"></div>
+      </div>
+
+    </div><!-- /content -->
+
+    <!-- ── RIGHT PANEL (desktop only) ── -->
+    <div class="right-panel" id="right-panel">
+      <div class="section-title">Quick Actions</div>
+      <div class="flex flex-col gap-6 mb-16">
+        <button class="btn btn-ghost w-full" style="justify-content:flex-start" onclick="openModal('compose-modal')">📣 New Post</button>
+        <button class="btn btn-ghost w-full" style="justify-content:flex-start" onclick="goTab('tribes')">📚 Start Study Session</button>
+        <button class="btn btn-ghost w-full" style="justify-content:flex-start" onclick="goTab('opportunities')">✦ Browse Opportunities</button>
+        <button class="btn btn-ghost w-full" style="justify-content:flex-start" onclick="goTab('people')">👥 Find Study Partner</button>
+        <button class="btn btn-ghost w-full" style="justify-content:flex-start" onclick="goTab('askKura')">💡 Ask a Question</button>
+        <button class="btn btn-ghost w-full" style="justify-content:flex-start" onclick="goTab('papers')">📄 Past Papers</button>
+        <button class="btn btn-ghost w-full" style="justify-content:flex-start" onclick="goTab('events')">📅 Campus Events</button>
+      </div>
+      <div class="divider"></div>
+      <div class="section-title">Upcoming Deadlines</div>
+      <div class="flex flex-col gap-8 mb-16" id="rp-deadlines"></div>
+      <div class="divider"></div>
+      <div class="section-title">Who's Studying</div>
+      <div class="flex flex-col gap-8" id="rp-studying"></div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ================================================================
+     MODALS
+     ================================================================ -->
+
+<!-- Compose Post -->
+<div id="compose-modal" class="modal-backdrop" onclick="closeOnBack(event,'compose-modal')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">New Post</div>
+      <button class="modal-x" onclick="closeModal('compose-modal')">✕</button>
+    </div>
+    <div class="input-group mb-10">
+      <textarea class="input" id="post-body" rows="4" placeholder="What's on your mind? Share news, questions, wins..."></textarea>
+    </div>
+    <div class="flex gap-8 mb-14 filter-scroll">
+      <button class="btn btn-ghost btn-sm" onclick="tagPost('study')">📚 Study</button>
+      <button class="btn btn-ghost btn-sm" onclick="tagPost('marketplace')">🛒 Sell</button>
+      <button class="btn btn-ghost btn-sm" onclick="tagPost('event')">📅 Event</button>
+      <button class="btn btn-ghost btn-sm" onclick="tagPost('support')">💚 Support</button>
+    </div>
+    <div id="post-tag-display" class="mb-10"></div>
+    <button class="btn btn-primary btn-full" onclick="submitPost()">Post to KURA</button>
+  </div>
+</div>
+
+<!-- Create Tribe -->
+<div id="create-tribe-modal" class="modal-backdrop" onclick="closeOnBack(event,'create-tribe-modal')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">Create Study Tribe</div>
+      <button class="modal-x" onclick="closeModal('create-tribe-modal')">✕</button>
+    </div>
+    <div class="flex flex-col gap-12">
+      <div class="input-group"><div class="input-label">Tribe Name</div><input class="input" id="t-name" placeholder="e.g. Night Owls CS"></div>
+      <div class="input-group"><div class="input-label">Subject</div>
+        <select class="input" id="t-subject">
+          <option>Computer Science</option><option>Medicine</option><option>Law</option>
+          <option>Engineering</option><option>Business</option><option>Mathematics</option>
+          <option>Economics</option><option>Arts</option><option>Other</option>
+        </select>
+      </div>
+      <div class="grid-2" style="gap:10px">
+        <div class="input-group"><div class="input-label">Max Members</div>
+          <select class="input" id="t-max"><option>4</option><option selected>6</option><option>8</option><option>10</option></select>
+        </div>
+        <div class="input-group"><div class="input-label">Type</div>
+          <select class="input" id="t-type"><option>My Uni Only</option><option>Cross-University</option></select>
+        </div>
+      </div>
+      <div class="input-group"><div class="input-label">Description (optional)</div><textarea class="input" id="t-desc" rows="2" placeholder="What will you study together?"></textarea></div>
+    </div>
+    <button class="btn btn-amber btn-full mt-20" onclick="createTribe()">Create Tribe 🌱</button>
+  </div>
+</div>
+
+<!-- List Marketplace Item -->
+<div id="list-modal" class="modal-backdrop" onclick="closeOnBack(event,'list-modal')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">List an Item</div>
+      <button class="modal-x" onclick="closeModal('list-modal')">✕</button>
+    </div>
+    <div class="flex flex-col gap-12">
+      <div class="input-group"><div class="input-label">Title</div><input class="input" id="m-title" placeholder="e.g. Cormen Algorithms 4th Ed"></div>
+      <div class="grid-2" style="gap:10px">
+        <div class="input-group"><div class="input-label">Category</div>
+          <select class="input" id="m-cat">
+            <option value="textbooks">📚 Textbooks</option><option value="notes">📝 Notes</option>
+            <option value="tutoring">🎓 Tutoring</option><option value="equipment">🛠 Equipment</option><option value="other">📦 Other</option>
+          </select>
+        </div>
+        <div class="input-group"><div class="input-label">Condition</div>
+          <select class="input" id="m-cond"><option>New</option><option>Very Good</option><option>Good</option><option>Fair</option><option>N/A</option></select>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:10px">
+        <div class="input-group"><div class="input-label">Price</div><input class="input" id="m-price" type="number" placeholder="45000"></div>
+        <div class="input-group"><div class="input-label">Currency</div>
+          <select class="input" id="m-currency"><option>UGX</option><option>KES</option><option>TZS</option><option>USD</option></select>
+        </div>
+      </div>
+      <div class="input-group"><div class="input-label">Description</div><textarea class="input" id="m-desc" rows="2" placeholder="Condition, what's included, etc."></textarea></div>
+    </div>
+    <button class="btn btn-amber btn-full mt-20" onclick="createListing()">List Now</button>
+  </div>
+</div>
+
+<!-- Add Portfolio Item -->
+<div id="add-port-modal" class="modal-backdrop" onclick="closeOnBack(event,'add-port-modal')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">Add Achievement</div>
+      <button class="modal-x" onclick="closeModal('add-port-modal')">✕</button>
+    </div>
+    <div class="flex flex-col gap-12">
+      <div class="input-group"><div class="input-label">Title</div><input class="input" id="p-title" placeholder="e.g. Research Paper on ML"></div>
+      <div class="grid-2" style="gap:10px">
+        <div class="input-group"><div class="input-label">Type</div>
+          <select class="input" id="p-type"><option>Research</option><option>Achievement</option><option>Certification</option><option>Leadership</option><option>Project</option></select>
+        </div>
+        <div class="input-group"><div class="input-label">Date</div><input class="input" id="p-date" type="month"></div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full mt-20" onclick="addPortfolioItem()">Save Achievement</button>
+  </div>
+</div>
+
+<!-- Post Detail -->
+<div id="post-overlay" class="post-overlay" onclick="closePostOverlay(event)">
+  <div class="post-detail" id="post-detail-content"></div>
+</div>
+
+
+<!-- DM Overlay -->
+<div id="dm-overlay" class="dm-overlay" onclick="closeDMIfBack(event)">
+  <div class="dm-panel">
+    <div class="dm-header">
+      <button onclick="closeDM()" style="background:rgba(255,255,255,0.15);border:none;color:white;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px">← Back</button>
+      <div class="avatar av-sm" id="dm-av" style="background:var(--amber)"><span id="dm-av-letter" style="color:var(--forest);font-weight:800">A</span></div>
+      <div class="flex-1">
+        <div style="color:white;font-weight:600;font-size:15px" id="dm-name">—</div>
+        <div style="color:rgba(255,255,255,0.6);font-size:11px" id="dm-uni">—</div>
+      </div>
+    </div>
+    <div class="dm-list" id="dm-messages"></div>
+    <div class="dm-input-row">
+      <input class="input flex-1" id="dm-input" placeholder="Type a message..." style="font-size:14px" onkeydown="if(event.key==='Enter')sendDM()">
+      <button class="btn btn-primary btn-sm" onclick="sendDM()">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tribe Chat Overlay -->
+<div id="chat-overlay" class="chat-overlay" onclick="closeChatIfBack(event)">
+  <div class="chat-panel">
+    <div class="dm-header">
+      <button onclick="closeChat()" style="background:rgba(255,255,255,0.15);border:none;color:white;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px">← Back</button>
+      <div style="font-size:20px" id="chat-tribe-emoji">💻</div>
+      <div class="flex-1">
+        <div style="color:white;font-weight:600;font-size:15px" id="chat-tribe-name">—</div>
+        <div id="chat-member-count" style="color:rgba(255,255,255,0.6);font-size:11px">— members</div>
+      </div>
+      <div class="live-dot"></div>
+    </div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input-row">
+      <input class="input flex-1" id="chat-input" placeholder="Message the tribe..." style="font-size:14px" onkeydown="if(event.key==='Enter')sendChatMsg()">
+      <button class="btn btn-primary btn-sm" onclick="sendChatMsg()">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications Panel -->
+<div id="notif-overlay" class="notif-overlay" onclick="closeNotifIfBack(event)">
+  <div class="notif-panel">
+    <div class="flex justify-between items-center mb-16">
+      <div class="f-serif" style="font-size:20px;font-weight:700;color:var(--forest)">Notifications</div>
+      <div class="flex gap-8">
+        <button class="btn btn-sm btn-ghost" onclick="markAllRead()">Mark all read</button>
+        <button class="modal-x" onclick="closeNotifPanel()">✕</button>
+      </div>
+    </div>
+    <div id="notif-list"></div>
+  </div>
+</div>
+
+<!-- Ask Question Modal -->
+<div id="ask-modal" class="modal-backdrop" onclick="closeOnBack(event,'ask-modal')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">Ask a Question</div>
+      <button class="modal-x" onclick="closeModal('ask-modal')">✕</button>
+    </div>
+    <div class="flex flex-col gap-12">
+      <div class="input-group"><div class="input-label">Your Question</div><textarea class="input" id="q-body" rows="3" placeholder="Be specific — what exactly are you trying to understand?"></textarea></div>
+      <div class="grid-2" style="gap:10px">
+        <div class="input-group"><div class="input-label">Subject</div>
+          <select class="input" id="q-subject">
+            <option>Computer Science</option><option>Medicine</option><option>Law</option>
+            <option>Engineering</option><option>Business</option><option>Mathematics</option>
+            <option>Economics</option><option>Arts</option><option>Other</option>
+          </select>
+        </div>
+        <div class="input-group"><div class="input-label">Year / Level</div>
+          <select class="input" id="q-year">
+            <option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Postgrad</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-amber btn-full mt-20" onclick="submitQuestion()">Post Question 💡</button>
+  </div>
+</div>
+
+<!-- Upload Paper Modal -->
+<div id="upload-paper-modal" class="modal-backdrop" onclick="closeOnBack(event,'upload-paper-modal')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">Upload Past Paper</div>
+      <button class="modal-x" onclick="closeModal('upload-paper-modal')">✕</button>
+    </div>
+    <div class="flex flex-col gap-12">
+      <div class="input-group"><div class="input-label">Course Name</div><input class="input" id="pp-course" placeholder="e.g. Data Structures & Algorithms"></div>
+      <div class="grid-2" style="gap:10px">
+        <div class="input-group"><div class="input-label">Subject</div>
+          <select class="input" id="pp-subject">
+            <option>Computer Science</option><option>Medicine</option><option>Law</option>
+            <option>Engineering</option><option>Business</option><option>Mathematics</option>
+            <option>Economics</option><option>Arts</option><option>Other</option>
+          </select>
+        </div>
+        <div class="input-group"><div class="input-label">Year</div>
+          <select class="input" id="pp-year">
+            <option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:10px">
+        <div class="input-group"><div class="input-label">University</div><input class="input" id="pp-uni" placeholder="e.g. Makerere University"></div>
+        <div class="input-group"><div class="input-label">Semester</div>
+          <select class="input" id="pp-sem"><option>Semester 1</option><option>Semester 2</option><option>Finals</option><option>Resit</option></select>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">Paper Link (Google Drive, Dropbox, etc.)</div>
+        <input class="input" id="pp-link" placeholder="https://drive.google.com/...">
+      </div>
+    </div>
+    <button class="btn btn-amber btn-full mt-20" onclick="uploadPaper()">Upload Paper +50 pts 📄</button>
+  </div>
+</div>
+
+<!-- Create Event Modal -->
+<div id="create-event-modal" class="modal-backdrop" onclick="closeOnBack(event,'create-event-modal')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">Post an Event</div>
+      <button class="modal-x" onclick="closeModal('create-event-modal')">✕</button>
+    </div>
+    <div class="flex flex-col gap-12">
+      <div class="input-group"><div class="input-label">Event Title</div><input class="input" id="ev-title" placeholder="e.g. Makerere Hackathon 2025"></div>
+      <div class="input-group"><div class="input-label">Description</div><textarea class="input" id="ev-desc" rows="2" placeholder="What's happening? Who should come?"></textarea></div>
+      <div class="grid-2" style="gap:10px">
+        <div class="input-group"><div class="input-label">Date</div><input class="input" id="ev-date" type="date"></div>
+        <div class="input-group"><div class="input-label">Time</div><input class="input" id="ev-time" type="time" value="10:00"></div>
+      </div>
+      <div class="grid-2" style="gap:10px">
+        <div class="input-group"><div class="input-label">Category</div>
+          <select class="input" id="ev-cat">
+            <option value="academic">📖 Academic</option><option value="hackathon">💻 Hackathon</option>
+            <option value="social">🎉 Social</option><option value="sports">⚽ Sports</option><option value="other">📌 Other</option>
+          </select>
+        </div>
+        <div class="input-group"><div class="input-label">Location</div><input class="input" id="ev-loc" placeholder="Main Hall / Online"></div>
+      </div>
+      <div class="input-group"><div class="input-label">University / Who can attend</div><input class="input" id="ev-org" placeholder="e.g. Makerere Uni · All Welcome"></div>
+    </div>
+    <button class="btn btn-amber btn-full mt-20" onclick="createEvent()">Post Event 📅</button>
+  </div>
+</div>
+
+<!-- New DM Modal -->
+<div id="new-dm-modal" class="modal-backdrop" onclick="closeOnBack(event,'new-dm-modal')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">New Message</div>
+      <button class="modal-x" onclick="closeModal('new-dm-modal')">✕</button>
+    </div>
+    <div class="input-group mb-16">
+      <div class="input-label">Search students</div>
+      <input class="input" id="dm-search" placeholder="Name or university..." oninput="renderDMSearch(this.value)">
+    </div>
+    <div class="flex flex-col gap-8" id="dm-search-results"></div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- ================================================================
+     JAVASCRIPT
+     ================================================================ -->
+<script>
+// ================================================================
+// KURA — Phase 1 + 2
+// Full mobile layout + Real localStorage persistence
+// ================================================================
+
+// ── DB (localStorage wrapper) ─────────────────────────────────
+const DB = {
+  get(k)      { try { return JSON.parse(localStorage.getItem('kura:'+k)); } catch { return null; } },
+  set(k,v)    { localStorage.setItem('kura:'+k, JSON.stringify(v)); return v; },
+  del(k)      { localStorage.removeItem('kura:'+k); },
+  push(k,v)   { const a = DB.get(k) || []; a.unshift(v); DB.set(k,a); return a; },
+  all(k)      { return DB.get(k) || []; },
+};
+
+// ── SEED DATA ────────────────────────────────────────────────
+function seedIfEmpty() {
+  if (DB.get('seeded')) return;
+
+  // Demo user
+  DB.set('users', [{
+    id:'u0', name:'Demo Student', username:'demo', email:'demo@kura.app',
+    password:'demo1234', university:'Makerere University', course:'Computer Science',
+    year:'3rd Year', color:'#4A8C5C', bio:'Demo account — explore KURA freely!',
+    points:850, verified:true, connections:['u1','u2'], tribes:['t1'],
+    portfolio:[], skills:[], createdAt: Date.now()
+  },{
+    id:'u1', name:'Amara Nakato', username:'amara_n', email:'amara@makerere.ac.ug',
+    password:'pass', university:'Makerere University', course:'Computer Science',
+    year:'3rd Year', color:'#4A8C5C', bio:'CS student. Building things. Chess and East African tech.', points:1240, verified:true, connections:[], tribes:['t1'], portfolio:[], skills:[], createdAt: Date.now()
+  },{
+    id:'u2', name:'Jabari Omondi', username:'jabari_o', email:'jabari@uon.ac.ke',
+    password:'pass', university:'University of Nairobi', course:'Engineering',
+    year:'2nd Year', color:'#D4A843', bio:'Engineering student. Football. Nairobi born.', points:870, verified:true, connections:[], tribes:[], portfolio:[], skills:[], createdAt: Date.now()
+  },{
+    id:'u3', name:'Zawadi Mwangi', username:'zawadi_m', email:'zawadi@udsm.ac.tz',
+    password:'pass', university:'University of Dar es Salaam', course:'Medicine',
+    year:'4th Year', color:'#6B4E35', bio:'Future doctor. Research. Community health.', points:2100, verified:true, connections:[], tribes:['t2'], portfolio:[], skills:[], createdAt: Date.now()
+  },{
+    id:'u4', name:'Nia Asante', username:'nia_a', email:'nia@makerere.ac.ug',
+    password:'pass', university:'Makerere University', course:'Law',
+    year:'3rd Year', color:'#C0392B', bio:'Law student. Human rights. Writing and advocacy.', points:1560, verified:true, connections:[], tribes:[], portfolio:[], skills:[], createdAt: Date.now()
+  }]);
+
+  DB.set('posts', [
+    { id:'p1', userId:'u3', body:'Just finished my final year research paper on malaria prevention in rural communities. 47 pages of pure dedication 🔥 Big thanks to my Study Tribe for keeping me accountable!', tag:'study', likes:['u1','u4'], comments:[], createdAt: Date.now()-3600000 },
+    { id:'p2', userId:'u1', body:'The CS dept at Makerere just announced a new AI lab opening next semester. Finally some real infrastructure for us! Who else is excited? 🔬', tag:'study', likes:['u2','u3','u4'], comments:[], createdAt: Date.now()-7200000 },
+    { id:'p3', userId:'u2', body:"Engineering students — the inter-uni bridge building competition deadline is this Friday! Walk-ins welcome at the Engineering block. Let's go 💪", tag:'event', likes:['u1'], comments:[], createdAt: Date.now()-10800000 },
+    { id:'p4', userId:'u4', body:'Honest question: how do you manage law school readings AND maintain a social life? Currently drowning in case studies and I miss sunlight 😭', tag:'support', likes:['u1','u2','u3'], comments:[], createdAt: Date.now()-14400000 },
+    { id:'p5', userId:'u1', body:'Selling my Year 2 DS&A textbook (Cormen) — got 45,000 UGX within 2 hours on KURA Marketplace! This app is literally paying my transport money 😂', tag:'marketplace', likes:['u3','u4'], comments:[], createdAt: Date.now()-18000000 },
+  ]);
+
+  DB.set('tribes', [
+    { id:'t1', name:'Code Warriors', subject:'Computer Science', emoji:'💻', members:['u0','u1'], max:8, desc:'CS students across East Africa. Daily coding challenges and project collaboration.', uni:'Cross-University', days:'Mon, Wed, Fri', progress:72, streak:14, level:'Advanced', points:4200 },
+    { id:'t2', name:'MedSquad',      subject:'Medicine',         emoji:'🏥', members:['u3'],       max:6, desc:'Medical students supporting each other through the hardest years.', uni:'Cross-University', days:'Tue, Thu, Sat', progress:85, streak:21, level:'Expert',   points:7800 },
+    { id:'t3', name:'Legal Eagles',  subject:'Law',              emoji:'⚖️', members:['u4'],       max:8, desc:'Law students grinding through case studies and moots together.', uni:'Makerere University', days:'Mon, Thu', progress:60, streak:7, level:'Intermediate', points:2900 },
+    { id:'t4', name:'Business Builders', subject:'Business',     emoji:'📊', members:[],           max:8, desc:'Future entrepreneurs. Business cases, startup ideas, and finance basics.', uni:'Cross-University', days:'Wed, Sat', progress:40, streak:3, level:'Beginner', points:980 },
+  ]);
+
+  DB.set('opportunities', [
+    { id:'o1', title:'Google Generation Scholarship 2025',          type:'scholarship', provider:'Google',     desc:'Full scholarship for CS students in Africa. Mentorship + career development included.', deadline:'2025-03-31', amount:'Full Tuition + Stipend',    urgent:true,  saved:[] },
+    { id:'o2', title:'KPMG East Africa Graduate Program',           type:'internship',  provider:'KPMG',       desc:'Paid internship at KPMG Kampala, Nairobi or Dar. 3-month structured program.',      deadline:'2025-04-15', amount:'Paid',                        urgent:false, saved:[] },
+    { id:'o3', title:'ALU Research Grant',                          type:'grant',       provider:'ALU',        desc:'Research grant for undergraduates working on Africa-focused development topics.',     deadline:'2025-05-01', amount:'$2,000 USD',                 urgent:false, saved:[] },
+    { id:'o4', title:'MTN MoMo Fintech Challenge 2025',             type:'competition', provider:'MTN Uganda', desc:'Build innovative fintech solutions using MTN Mobile Money APIs. Big cash prizes.',    deadline:'2025-02-28', amount:'UGX 50,000,000 prize pool', urgent:true,  saved:[] },
+    { id:'o5', title:'Andela Fellowship 2025',                      type:'fellowship',  provider:'Andela',     desc:'Tech fellowship for top African engineers. Remote-first with global exposure.',        deadline:'2025-03-28', amount:'Paid + Benefits',             urgent:false, saved:[] },
+  ]);
+
+  DB.set('listings', [
+    { id:'m1', userId:'u1', title:'Data Structures & Algorithms — Cormen 4th Ed', cat:'textbooks', price:45000, currency:'UGX', cond:'Good',      desc:'Used 1 semester. Some highlights but text intact.',              emoji:'📚', sold:false, createdAt: Date.now()-7200000  },
+    { id:'m2', userId:'u4', title:'Law Year 1 & 2 Notes — Complete Bundle',       cat:'notes',     price:30000, currency:'UGX', cond:'New',       desc:'Typed notes: Constitutional, Contract, Tort, Criminal Law.',    emoji:'📝', sold:false, createdAt: Date.now()-14400000 },
+    { id:'m3', userId:'u2', title:'Engineering Mathematics Tutoring (Year 1-2)',   cat:'tutoring',  price:15000, currency:'UGX/hr', cond:'N/A',    desc:'Scored A in Eng Maths 1 & 2. Online or in-person sessions.',    emoji:'🎓', sold:false, createdAt: Date.now()-28800000 },
+    { id:'m4', userId:'u3', title:"Netter's Anatomy Atlas — 7th Edition",          cat:'textbooks', price:120000,currency:'UGX', cond:'Very Good', desc:'Minimal notes. All plates intact. Essential for med students.', emoji:'📖', sold:false, createdAt: Date.now()-36000000 },
+  ]);
+
+  DB.set('seeded', true);
+}
+
+
+// ── STATE ─────────────────────────────────────────────────────
+let CU = null; // current user object
+let currentTab = 'home';
+let sessionInterval = null;
+let sessionSeconds = 0;
+let sessionTribeName = '';
+let postTag = '';
+let peopleFilter = 'all';
+let feedFilter = 'all';
+
+// ── HELPERS ──────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const allUsers    = () => DB.all('users');
+const allPosts    = () => DB.all('posts');
+const allTribes   = () => DB.all('tribes');
+const allOpps     = () => DB.all('opportunities');
+const allListings = () => DB.all('listings');
+
+function getUser(id)  { return allUsers().find(u => u.id === id); }
+function timeAgo(ts)  {
+  const s = Math.floor((Date.now()-ts)/1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s/60)+'m ago';
+  if (s < 86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+function initials(name) { return name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function saveUsers(arr) { DB.set('users', arr); }
+function saveUser(u)    { const arr = allUsers(); const i = arr.findIndex(x=>x.id===u.id); if(i>=0) arr[i]=u; saveUsers(arr); CU=u; refreshUI(); }
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+// ── AUTH ─────────────────────────────────────────────────────
+function authTab(tab) {
+  $('tab-login-btn').classList.toggle('active', tab==='login');
+  $('tab-reg-btn').classList.toggle('active', tab==='register');
+  $('login-form').classList.toggle('hidden', tab!=='login');
+  $('register-form').classList.toggle('hidden', tab!=='register');
+}
+
+function doLogin() {
+  const email = $('l-email').value.trim().toLowerCase();
+  const pass  = $('l-pass').value;
+  if (!email||!pass) { toast('Enter email and password','error'); return; }
+  const user = allUsers().find(u => u.email===email && u.password===pass);
+  if (!user) { toast('Invalid email or password','error'); return; }
+  CU = user;
+  DB.set('session', user.id);
+  enterApp();
+}
+
+function doRegister() {
+  const name   = $('r-name').value.trim();
+  const uname  = $('r-uname').value.trim().toLowerCase();
+  const email  = $('r-email').value.trim().toLowerCase();
+  const pass   = $('r-pass').value;
+  const uni    = $('r-uni').value.trim();
+  const course = $('r-course').value.trim();
+  const year   = $('r-year').value;
+
+  if (!name||!uname||!email||!pass||!uni||!course||!year) { toast('All fields required','error'); return; }
+  if (pass.length<6) { toast('Password must be 6+ characters','error'); return; }
+
+  const users = allUsers();
+  if (users.find(u=>u.email===email)) { toast('Email already registered','error'); return; }
+  if (users.find(u=>u.username===uname)) { toast('Username taken','error'); return; }
+
+  const colors = ['#4A8C5C','#D4A843','#6B4E35','#2D5A3D','#C0392B','#1C3A2E','#7B3F00'];
+  const newUser = {
+    id: 'u'+ Date.now(),
+    name, username: uname, email, password: pass,
+    university: uni, course, year,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    bio: `${course} student at ${uni}.`,
+    points: 100, verified: false,
+    connections: [], tribes: [],
+    portfolio: [], skills: [],
+    createdAt: Date.now()
+  };
+  users.push(newUser);
+  saveUsers(users);
+  CU = newUser;
+  DB.set('session', newUser.id);
+  toast(`Welcome to KURA, ${name}! 🌱`);
+  enterApp();
+}
+
+function doLogout() {
+  DB.del('session');
+  CU = null;
+  $('shell').style.display = 'none';
+  $('auth-screen').classList.remove('hidden');
+  $('l-email').value = '';
+  $('l-pass').value = '';
+}
+
+function enterApp() {
+  $('auth-screen').classList.add('hidden');
+  $('shell').style.display = 'block';
+  // Small delay so DOM is painted before renders fire
+  requestAnimationFrame(() => {
+    refreshUI();
+    updateNotifBadge();
+    goTab('home');
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+function refreshUI() {
+  if (!CU) return;
+  const letter = initials(CU.name)[0];
+
+  // Sidebar avatar
+  const sbAv = $('sb-av');
+  if (sbAv) { sbAv.textContent = letter; sbAv.style.background = CU.color; }
+
+  // Home greeting
+  const hg = $('home-greeting'); if (hg) hg.textContent = `${greeting()}, ${CU.name.split(' ')[0]} 🌱`;
+  const hs = $('home-sub');      if (hs) hs.textContent = `${CU.university} · ${CU.course}`;
+
+  // Stats
+  const myPosts = allPosts().filter(p=>p.userId===CU.id).length;
+  const sp = $('stat-posts');        if (sp) sp.textContent = myPosts;
+  const sc = $('stat-connections');  if (sc) sc.textContent = (CU.connections||[]).length;
+  const spt= $('stat-points');       if (spt) spt.textContent = CU.points;
+  const ss = $('stat-streak');       if (ss) ss.textContent = (DB.get('streak:'+CU.id)||0)+'d';
+
+  // Profile tab
+  const pfAl= $('pf-av-letter'); if (pfAl) pfAl.textContent = letter;
+  const pfAv= $('pf-av');        if (pfAv) pfAv.style.background = CU.color;
+  const pfN = $('pf-name');      if (pfN) pfN.textContent = CU.name;
+  const pfD = $('pf-detail');    if (pfD) pfD.textContent = `${CU.course} · ${CU.year}`;
+  const pfU = $('pf-uni');       if (pfU) pfU.textContent = CU.university;
+  const pfP = $('pf-points');    if (pfP) pfP.textContent = CU.points;
+
+  // Profile completeness
+  const pct = Math.min(100, 20
+    + (CU.bio && CU.bio.length > 10 ? 10 : 0)
+    + ((CU.portfolio||[]).length > 0 ? 20 : 0)
+    + ((CU.skills||[]).length > 0    ? 20 : 0)
+    + ((CU.connections||[]).length > 0 ? 15 : 0)
+    + ((CU.tribes||[]).length > 0     ? 15 : 0)
+  );
+  const pfPg = $('pf-progress'); if (pfPg) pfPg.style.width = pct + '%';
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────
+function goTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sb-btn[data-tab],.bn-btn[data-tab]').forEach(b=>b.classList.remove('active'));
+
+  const screen = $('tab-'+tab);
+  if (screen) screen.classList.add('active');
+  document.querySelectorAll(`[data-tab="${tab}"]`).forEach(b=>b.classList.add('active'));
+
+  // Right panel only shows on home, desktop
+  const rp = $('right-panel');
+  if (rp) rp.style.display = (tab === 'home') ? '' : 'none';
+
+  // Scroll content back to top
+  const content = $('content');
+  if (content) content.scrollTop = 0;
+
+  // Render the tab
+  const renders = {
+    home: renderHome,
+    feed: renderFeed,
+    people: renderPeople,
+    tribes: renderTribes,
+    marketplace: renderMarket,
+    opportunities: renderOpps,
+    portfolio: renderPortfolio,
+    messages: renderConvList,
+    askKura: renderAskKura,
+    papers: renderPapers,
+    events: renderEvents,
+    leaderboard: renderLeaderboard
+  };
+  if (renders[tab]) renders[tab]();
+}
+
+// ── HOME ─────────────────────────────────────────────────────
+function renderHome() {
+  // Home feed (3 recent posts)
+  const posts = allPosts().slice(0,3);
+  $('home-feed').innerHTML = posts.map(renderFeedCard).join('');
+
+  // Tribe preview
+  const myTribe = allTribes().find(t=>(CU.tribes||[]).includes(t.id));
+  if (myTribe) {
+    $('home-tribe').innerHTML = `
+      <div class="flex justify-between items-start mb-10">
+        <div>
+          <div class="font-semibold">${myTribe.emoji} ${myTribe.name}</div>
+          <div class="text-xs text-muted mt-4">${myTribe.subject} · ${myTribe.members.length}/${myTribe.max} members</div>
+        </div>
+        <span class="pill pill-amber">🔥 ${myTribe.streak}d</span>
+      </div>
+      <div class="progress-bar mb-8"><div class="progress-fill" style="width:${myTribe.progress}%"></div></div>
+      <div class="flex justify-between items-center">
+        <span class="text-xs text-muted">${myTribe.progress}% this week</span>
+        <button class="btn btn-primary btn-sm" onclick="goTab('tribes')">Open Tribe →</button>
+      </div>`;
+  }
+
+  // Right panel
+  renderRightPanel();
+}
+
+function renderRightPanel() {
+  // Deadlines
+  const opps = allOpps().filter(o=>o.urgent).slice(0,4);
+  $('rp-deadlines').innerHTML = opps.map(o => {
+    const days = Math.max(0,Math.ceil((new Date(o.deadline)-Date.now())/86400000));
+    return `<div class="flex justify-between items-center">
+      <span class="text-sm font-medium" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.title}</span>
+      <span class="pill ${days<=7?'pill-red':'pill-green'}" style="margin-left:8px;flex-shrink:0">${days}d</span>
+    </div>`;
+  }).join('') || '<div class="text-xs text-muted">No urgent deadlines</div>';
+
+  // Who's studying
+  $('rp-studying').innerHTML = allUsers().slice(0,3).map(u=>`
+    <div class="flex items-center gap-10">
+      <div class="avatar av-sm" style="background:${u.color}"><span style="color:white;font-size:10px;font-weight:700">${initials(u.name)}</span></div>
+      <div class="flex-1"><div class="text-sm font-medium">${u.name}</div><div class="text-xs text-muted">${u.course}</div></div>
+      <div class="live-dot"></div>
+    </div>`).join('');
+}
+
+// ── FEED ─────────────────────────────────────────────────────
+function renderFeedCard(p) {
+  const u = getUser(p.userId);
+  if(!u) return '';
+  const liked = (p.likes||[]).includes(CU.id);
+  const tagColors = { study:'pill-green', marketplace:'pill-bark', event:'pill-blue', support:'pill-amber' };
+  return `<div class="feed-item" onclick="openPost('${p.id}')">
+    <div class="avatar av-sm" style="background:${u.color}"><span style="color:white;font-size:10px;font-weight:700">${initials(u.name)}</span></div>
+    <div class="flex-1">
+      <div class="flex justify-between items-center mb-4">
+        <span class="font-semibold text-sm">${u.name}</span>
+        <span class="text-xs text-muted">${timeAgo(p.createdAt)}</span>
+      </div>
+      ${p.tag ? `<span class="pill ${tagColors[p.tag]||'pill-green'} mb-6" style="font-size:10px">${p.tag}</span>` : ''}
+      <div class="text-sm" style="line-height:1.55;color:var(--text);margin-top:2px">${p.body}</div>
+      <div class="flex gap-14 mt-8">
+        <span class="text-xs text-muted" id="likes-${p.id}">♡ ${(p.likes||[]).length}</span>
+        <span class="text-xs text-muted">💬 ${(p.comments||[]).length}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderFeed() {
+  let posts = allPosts();
+  if (feedFilter === 'my-uni') posts = posts.filter(p=>{ const u=getUser(p.userId); return u&&u.university===CU.university; });
+  else if (feedFilter !== 'all') posts = posts.filter(p=>p.tag===feedFilter);
+  $('feed-list').innerHTML = posts.length
+    ? posts.map(renderFeedCard).join('')
+    : '<div class="text-muted text-sm text-center" style="padding:40px 0">No posts yet. Be the first!</div>';
+}
+
+function filterFeed(f, btn) {
+  feedFilter = f;
+  document.querySelectorAll('#feed-filters .btn').forEach(b=>{ b.className='btn btn-sm btn-ghost'; });
+  btn.className='btn btn-sm btn-primary';
+  renderFeed();
+}
+
+// ── POST DETAIL ───────────────────────────────────────────────
+function openPost(id) {
+  const p = allPosts().find(x=>x.id===id);
+  if(!p) return;
+  const u = getUser(p.userId);
+  const liked = (p.likes||[]).includes(CU.id);
+
+  $('post-detail-content').innerHTML = `
+    <div class="flex justify-between items-center mb-16">
+      <div class="flex items-center gap-12">
+        <div class="avatar av-md" style="background:${u?.color||'#4A8C5C'}"><span style="color:white;font-size:13px;font-weight:700">${u?initials(u.name):'?'}</span></div>
+        <div><div class="font-semibold">${u?.name||'Unknown'}</div><div class="text-xs text-muted">${u?.university||''} · ${timeAgo(p.createdAt)}</div></div>
+      </div>
+      <button class="modal-x" onclick="$('post-overlay').classList.remove('open')">✕</button>
+    </div>
+    <div style="font-size:15px;line-height:1.65;margin-bottom:16px">${p.body}</div>
+    <div class="flex gap-12 mb-16">
+      <button class="btn btn-sm ${liked?'btn-primary':'btn-ghost'}" onclick="likePost('${p.id}')">
+        ${liked?'❤️':'♡'} ${(p.likes||[]).length} Like${(p.likes||[]).length!==1?'s':''}
+      </button>
+    </div>
+    <div class="divider"></div>
+    <div class="section-title">Comments (${(p.comments||[]).length})</div>
+    <div class="flex flex-col gap-10 mb-14" id="comments-${p.id}">
+      ${(p.comments||[]).map(c=>{
+        const cu=getUser(c.userId);
+        return `<div class="flex gap-10">
+          <div class="avatar av-xs" style="background:${cu?.color||'#4A8C5C'}"><span style="color:white;font-size:9px;font-weight:700">${cu?initials(cu.name):'?'}</span></div>
+          <div style="background:var(--sand);border-radius:10px;padding:8px 12px;flex:1">
+            <div class="font-semibold text-xs mb-4">${cu?.name||'Unknown'}</div>
+            <div class="text-sm">${c.body}</div>
+          </div>
+        </div>`;
+      }).join('') || '<div class="text-xs text-muted">No comments yet. Start the conversation!</div>'}
+    </div>
+    <div class="flex gap-8">
+      <input class="input flex-1" id="comment-input-${p.id}" placeholder="Write a comment..." style="font-size:13px">
+      <button class="btn btn-primary btn-sm" onclick="submitComment('${p.id}')">Send</button>
+    </div>`;
+
+  $('post-overlay').classList.add('open');
+}
+
+function closePostOverlay(e) { if(e.target.id==='post-overlay') $('post-overlay').classList.remove('open'); }
+
+function likePost(id) {
+  const posts = allPosts();
+  const p = posts.find(x=>x.id===id);
+  if(!p) return;
+  p.likes = p.likes||[];
+  const idx = p.likes.indexOf(CU.id);
+  if(idx>=0) p.likes.splice(idx,1);
+  else { p.likes.push(CU.id); addPoints(5); }
+  DB.set('posts', posts);
+  openPost(id);
+  renderFeed();
+  renderHome();
+}
+
+function submitComment(postId) {
+  const inp = $('comment-input-'+postId);
+  const body = inp?.value?.trim();
+  if(!body) { toast('Write something first!','error'); return; }
+  const posts = allPosts();
+  const p = posts.find(x=>x.id===postId);
+  if(!p) return;
+  p.comments = p.comments||[];
+  p.comments.push({ id:'c'+Date.now(), userId:CU.id, body, createdAt:Date.now() });
+  DB.set('posts', posts);
+  addPoints(5);
+  toast('Comment posted! +5 pts 💬');
+  openPost(postId);
+}
+
+function submitPost() {
+  const body = $('post-body').value.trim();
+  if(!body) { toast('Write something first!','error'); return; }
+  const post = { id:'p'+Date.now(), userId:CU.id, body, tag:postTag||null, likes:[], comments:[], createdAt:Date.now() };
+  DB.push('posts', post);
+  addPoints(10);
+  closeModal('compose-modal');
+  $('post-body').value='';
+  postTag='';
+  $('post-tag-display').innerHTML='';
+  toast('Posted! +10 pts 🎉');
+  if(currentTab==='feed') renderFeed();
+  if(currentTab==='home') renderHome();
+  refreshUI();
+}
+
+function tagPost(tag) {
+  postTag = tag;
+  const labels = { study:'📚 Study', marketplace:'🛒 Marketplace', event:'📅 Event', support:'💚 Support' };
+  $('post-tag-display').innerHTML = `<span class="pill pill-green">${labels[tag]}</span>`;
+}
+
+// ── PEOPLE ────────────────────────────────────────────────────
+function renderPeople(q='') {
+  const search = (q||$('people-search')?.value||'').toLowerCase();
+  let users = allUsers().filter(u=>u.id!==CU.id);
+  if(peopleFilter==='my-uni') users = users.filter(u=>u.university===CU.university);
+  if(peopleFilter==='connected') users = users.filter(u=>(CU.connections||[]).includes(u.id));
+  if(search) users = users.filter(u=>u.name.toLowerCase().includes(search)||u.course.toLowerCase().includes(search)||u.university.toLowerCase().includes(search));
+
+  $('people-grid').innerHTML = users.map(u=>{
+    const connected = (CU.connections||[]).includes(u.id);
+    return `<div class="match-card">
+      <div class="avatar av-xl" style="background:${u.color};margin:0 auto 10px"><span style="color:white;font-weight:800">${initials(u.name)}</span></div>
+      <div class="f-serif font-semibold" style="font-size:15px">${u.name}</div>
+      ${u.verified?'<span class="pill pill-green" style="font-size:10px;margin:4px auto;display:inline-flex">✓ Verified</span>':''}
+      <div class="text-sm text-muted mt-4">${u.course}</div>
+      <div class="text-xs text-muted mt-2">${u.year} · ${u.university}</div>
+      <div style="margin:10px 0;background:var(--cream);border-radius:9px;padding:7px 10px">
+        <div class="text-xs text-muted">${u.bio||'No bio yet.'}</div>
+      </div>
+      <div class="flex gap-6 justify-center">
+        <button class="btn btn-sm ${connected?'btn-ghost':'btn-primary'}" onclick="toggleConnect('${u.id}')">
+          ${connected?'✓ Connected':'Connect'}
+        </button>
+        <button class="btn btn-sm btn-ghost" onclick="openDM('${u.id}')">DM</button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="text-muted text-sm" style="padding:32px 0;text-align:center;grid-column:1/-1">No students found.</div>';
+}
+
+function filterPeople(q) { renderPeople(q); }
+function setPeopleFilter(f, btn) {
+  peopleFilter = f;
+  document.querySelectorAll('#people-filters .btn').forEach(b=>b.className='btn btn-sm btn-ghost');
+  btn.className='btn btn-sm btn-primary';
+  renderPeople();
+}
+
+function toggleConnect(uid) {
+  const users = allUsers();
+  const me = users.find(u=>u.id===CU.id);
+  if(!me) return;
+  me.connections = me.connections||[];
+  const idx = me.connections.indexOf(uid);
+  if(idx>=0) { me.connections.splice(idx,1); toast('Disconnected'); }
+  else { me.connections.push(uid); addPoints(20); toast('Connected! +20 pts 🤝'); }
+  saveUsers(users);
+  CU = me;
+  refreshUI();
+  renderPeople();
+}
+
+// ── TRIBES ────────────────────────────────────────────────────
+function renderTribes() {
+  const tribes = allTribes();
+  const myTribes = tribes.filter(t=>(CU.tribes||[]).includes(t.id));
+  const other = tribes.filter(t=>!(CU.tribes||[]).includes(t.id));
+
+  $('my-tribes').innerHTML = myTribes.length
+    ? myTribes.map(renderTribeCard).join('')
+    : '<div class="text-muted text-sm" style="padding:16px 0">You haven\'t joined a tribe yet. Discover tribes below!</div>';
+
+  $('discover-tribes').innerHTML = other.map(t=>`
+    <div class="card card-hov">
+      <div class="flex justify-between items-start mb-8">
+        <div><div class="font-semibold">${t.emoji} ${t.name}</div><div class="text-xs text-muted mt-3">${t.subject}</div></div>
+        <span class="pill pill-green">${t.max - t.members.length} spots</span>
+      </div>
+      <div class="text-xs text-muted mb-10">${t.desc}</div>
+      <div class="flex justify-between items-center">
+        <span class="text-xs text-muted">${t.members.length}/${t.max} members · ${t.days}</span>
+        <button class="btn btn-sm btn-primary" onclick="joinTribe('${t.id}')">Join</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderTribeCard(t) {
+  const active = sessionTribeName===t.name;
+  return `<div class="tribe-card">
+    <div class="flex justify-between items-start mb-10">
+      <div>
+        <div class="f-serif font-semibold" style="font-size:16px;color:var(--forest)">${t.emoji} ${t.name}</div>
+        <div class="text-sm text-muted mt-3">${t.subject} · ${t.members.length}/${t.max} members</div>
+      </div>
+      <div class="flex items-center gap-6">
+        <span class="pill pill-amber">🔥 ${t.streak}d</span>
+        ${active ? '<span class="pill pill-green">Live</span>' : ''}
+      </div>
+    </div>
+    <div class="progress-bar mb-8"><div class="progress-fill" style="width:${t.progress}%"></div></div>
+    <div class="flex justify-between items-center mb-12">
+      <span class="text-xs text-muted">Week progress: ${t.progress}%</span>
+      <span class="text-xs text-muted">${t.days}</span>
+    </div>
+    <div class="flex gap-8">
+      ${!sessionInterval ? `<button class="btn btn-primary btn-sm" onclick="startSession('${t.name}')">▶ Start Session</button>` : ''}
+      <button class="btn btn-ghost btn-sm" onclick="openTribeChat('${t.id}')">💬 Chat</button>
+      <button class="btn btn-ghost btn-sm" onclick="leaveTribe('${t.id}')">Leave</button>
+    </div>
+  </div>`;
+}
+
+function joinTribe(id) {
+  const tribes = allTribes();
+  const t = tribes.find(x=>x.id===id);
+  if(!t) return;
+  if(t.members.length>=t.max) { toast('Tribe is full!','error'); return; }
+  t.members.push(CU.id);
+  DB.set('tribes', tribes);
+  const users = allUsers();
+  const me = users.find(u=>u.id===CU.id);
+  me.tribes = me.tribes||[]; me.tribes.push(id);
+  saveUsers(users); CU=me;
+  addPoints(100);
+  toast(`Joined ${t.name}! +100 pts 🎉`);
+  refreshUI(); renderTribes();
+}
+
+function leaveTribe(id) {
+  const tribes = allTribes();
+  const t = tribes.find(x=>x.id===id);
+  if(!t) return;
+  t.members = t.members.filter(m=>m!==CU.id);
+  DB.set('tribes', tribes);
+  const users = allUsers();
+  const me = users.find(u=>u.id===CU.id);
+  me.tribes = (me.tribes||[]).filter(x=>x!==id);
+  saveUsers(users); CU=me;
+  toast('Left tribe'); refreshUI(); renderTribes();
+}
+
+function createTribe() {
+  const name = $('t-name').value.trim();
+  const subject = $('t-subject').value;
+  const max = parseInt($('t-max').value);
+  const desc = $('t-desc').value.trim();
+  if(!name) { toast('Enter a tribe name','error'); return; }
+
+  const emojis = { 'Computer Science':'💻', 'Medicine':'🏥', 'Law':'⚖️', 'Engineering':'🔧', 'Business':'📊', 'Mathematics':'📐', 'Economics':'💹', 'Arts':'🎨', 'Other':'📚' };
+  const id = 't'+Date.now();
+  const tribe = { id, name, subject, emoji: emojis[subject]||'📚', members:[CU.id], max, desc, uni:CU.university, days:'TBD', progress:0, streak:0, level:'Beginner', points:0 };
+  DB.push('tribes', tribe);
+
+  const users = allUsers();
+  const me = users.find(u=>u.id===CU.id);
+  me.tribes = me.tribes||[]; me.tribes.push(id);
+  saveUsers(users); CU=me;
+  addPoints(50);
+
+  closeModal('create-tribe-modal');
+  $('t-name').value=''; $('t-desc').value='';
+  toast(`${name} created! +50 pts 🌱`);
+  refreshUI(); renderTribes();
+}
+
+// Session timer
+function startSession(tribeName) {
+  if(sessionInterval) return;
+  sessionTribeName = tribeName;
+  sessionSeconds = 0;
+  $('session-banner').classList.remove('hidden');
+  $('session-tribe-name').textContent = tribeName;
+  sessionInterval = setInterval(()=>{
+    sessionSeconds++;
+    const m = String(Math.floor(sessionSeconds/60)).padStart(2,'0');
+    const s = String(sessionSeconds%60).padStart(2,'0');
+    $('session-timer').textContent = `${m}:${s}`;
+  },1000);
+  toast('Study session started! 📚');
+  renderTribes();
+}
+
+function endSession() {
+  if(!sessionInterval) return;
+  clearInterval(sessionInterval); sessionInterval=null;
+  const mins = Math.floor(sessionSeconds/60);
+  sessionSeconds=0; sessionTribeName='';
+  $('session-banner').classList.add('hidden');
+  $('session-timer').textContent='00:00';
+
+  // Update streak
+  const streakKey = 'streak:'+CU.id;
+  const today = new Date().toDateString();
+  const lastDay = DB.get('streakDay:'+CU.id);
+  if(lastDay !== today) {
+    const streak = (DB.get(streakKey)||0)+1;
+    DB.set(streakKey, streak);
+    DB.set('streakDay:'+CU.id, today);
+  }
+
+  const pts = mins * 3;
+  addPoints(pts);
+  toast(`Session ended! ${mins}m studied. +${pts} pts 🎉`);
+  renderTribes(); refreshUI();
+}
+
+// ── MARKETPLACE ───────────────────────────────────────────────
+let mktFilter = 'all';
+function renderMarket() {
+  let listings = allListings().filter(l=>!l.sold);
+  if(mktFilter!=='all') listings = listings.filter(l=>l.cat===mktFilter);
+
+  $('market-grid').innerHTML = listings.map(l=>{
+    const u = getUser(l.userId);
+    return `<div class="card card-hov">
+      <div class="flex items-center gap-10 mb-10">
+        <div style="font-size:28px">${l.emoji}</div>
+        <div>
+          <div class="font-semibold text-sm">${l.title}</div>
+          <div class="text-xs text-muted mt-2">${l.cond ? l.cond+' · ':''} Listed by ${u?.name||'Student'}</div>
+        </div>
+      </div>
+      <div class="text-xs text-muted mb-10" style="line-height:1.5">${l.desc}</div>
+      <div class="flex justify-between items-center">
+        <div class="f-serif font-bold" style="color:var(--forest);font-size:16px">${l.price.toLocaleString()} ${l.currency}</div>
+        <div class="flex gap-6">
+          ${l.userId===CU.id
+            ? `<button class="btn btn-sm btn-danger" onclick="markSold('${l.id}')">Mark Sold</button>`
+            : `<button class="btn btn-sm btn-primary" onclick="openDM('${l.userId}')">Contact</button>`}
+        </div>
+      </div>
+      <div class="text-xs text-muted mt-6">${u?.university||''}</div>
+    </div>`;
+  }).join('') || '<div class="text-muted text-sm text-center" style="padding:32px 0;grid-column:1/-1">No listings in this category yet.</div>';
+}
+
+function filterMarket(f, btn) {
+  mktFilter = f;
+  document.querySelectorAll('#mkt-filters .btn').forEach(b=>b.className='btn btn-sm btn-ghost');
+  btn.className='btn btn-sm btn-primary';
+  renderMarket();
+}
+
+function createListing() {
+  const title = $('m-title').value.trim();
+  const cat   = $('m-cat').value;
+  const cond  = $('m-cond').value;
+  const price = parseInt($('m-price').value);
+  const curr  = $('m-currency').value;
+  const desc  = $('m-desc').value.trim();
+  if(!title||!price) { toast('Title and price required','error'); return; }
+
+  const emojis = { textbooks:'📚', notes:'📝', tutoring:'🎓', equipment:'🛠', other:'📦' };
+  const listing = { id:'m'+Date.now(), userId:CU.id, title, cat, cond, price, currency:curr, desc, emoji:emojis[cat]||'📦', sold:false, createdAt:Date.now() };
+  DB.push('listings', listing);
+  addPoints(15);
+  closeModal('list-modal');
+  $('m-title').value=''; $('m-price').value=''; $('m-desc').value='';
+  toast('Listed! +15 pts 📦');
+  renderMarket();
+}
+
+function markSold(id) {
+  const listings = allListings();
+  const l = listings.find(x=>x.id===id);
+  if(l) { l.sold=true; DB.set('listings',listings); }
+  addPoints(25);
+  toast('Marked as sold! +25 pts ✅');
+  renderMarket();
+}
+
+// ── OPPORTUNITIES ─────────────────────────────────────────────
+let oppFilter = 'all';
+function renderOpps() {
+  let opps = allOpps();
+  if(oppFilter!=='all') opps = opps.filter(o=>o.type===oppFilter);
+
+  $('opps-list').innerHTML = opps.map(o=>{
+    const saved = (o.saved||[]).includes(CU.id);
+    const days = Math.max(0,Math.ceil((new Date(o.deadline)-Date.now())/86400000));
+    return `<div class="opp-card">
+      <div class="flex opp-card-inner" style="gap:14px">
+        <div class="flex-1">
+          <div class="flex items-center gap-8 mb-6">
+            <span class="pill pill-bark">${o.type}</span>
+            ${o.urgent?'<span class="pill pill-red">Urgent</span>':''}
+          </div>
+          <div class="f-serif font-bold" style="font-size:17px;color:var(--forest)">${o.title}</div>
+          <div class="text-muted text-sm mt-4" style="line-height:1.5">${o.desc}</div>
+          <div class="flex gap-14 mt-8">
+            <span class="text-sm text-muted">💰 ${o.amount}</span>
+            <span class="text-sm ${days<=14?'text-amber':'text-muted'}">⏰ ${days}d left</span>
+          </div>
+          <div class="text-xs text-muted mt-4">by ${o.provider}</div>
+        </div>
+        <div class="opp-match text-right" style="margin-left:14px;flex-shrink:0">
+          <button class="btn btn-sm ${saved?'btn-primary':'btn-ghost'}" onclick="toggleSaveOpp('${o.id}',event)">${saved?'★ Saved':'☆ Save'}</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="flex gap-8">
+        <button class="btn btn-primary btn-sm" onclick="toast('Opening application for: ${o.title} 🚀')">Apply Now →</button>
+        <button class="btn btn-ghost btn-sm" onclick="toast('Full details for ${o.title}')">Details</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterOpps(f, btn) {
+  oppFilter = f;
+  document.querySelectorAll('#opp-filters .btn').forEach(b=>b.className='btn btn-sm btn-ghost');
+  btn.className='btn btn-sm btn-primary';
+  renderOpps();
+}
+
+function toggleSaveOpp(id, e) {
+  e.stopPropagation();
+  const opps = allOpps();
+  const o = opps.find(x=>x.id===id);
+  if(!o) return;
+  o.saved = o.saved||[];
+  const idx = o.saved.indexOf(CU.id);
+  if(idx>=0) { o.saved.splice(idx,1); toast('Removed from saved'); }
+  else { o.saved.push(CU.id); addPoints(5); toast('Saved! ★'); }
+  DB.set('opportunities', opps);
+  renderOpps();
+}
+
+// ── PORTFOLIO ─────────────────────────────────────────────────
+function renderPortfolio() {
+  const icons = { Research:'📄', Achievement:'🏆', Certification:'🎓', Leadership:'👑', Project:'🛠' };
+  const portfolio = CU.portfolio||[];
+
+  $('port-items').innerHTML = portfolio.length
+    ? portfolio.map(item=>`
+      <div class="card flex items-center gap-14">
+        <div style="width:42px;height:42px;border-radius:11px;background:${item.verified?'rgba(74,140,92,0.12)':'var(--sand)'};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${icons[item.type]||'📋'}</div>
+        <div class="flex-1">
+          <div class="font-semibold text-sm">${item.title}</div>
+          <div class="text-xs text-muted mt-3">${item.type} · ${item.date}</div>
+        </div>
+        ${item.verified
+          ? '<span class="pill pill-green">✓ Verified</span>'
+          : '<span class="pill" style="background:var(--sand);color:var(--muted);font-size:11px">Pending</span>'}
+      </div>`).join('')
+    : '<div class="text-muted text-sm" style="padding:16px 0">No achievements yet. Add your first one!</div>';
+
+  const skills = CU.skills||[];
+  $('skills-card').innerHTML = [
+    ...skills.map(s=>`
+      <div style="margin-bottom:14px">
+        <div class="flex justify-between mb-6"><span class="text-sm font-medium">${s.name}</span><span class="text-xs text-muted">${s.level}%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${s.level}%"></div></div>
+      </div>`),
+    `<button class="btn btn-ghost btn-sm mt-4" onclick="$('add-skill-form').style.display='flex'">+ Add Skill</button>`
+  ].join('');
+}
+
+function addPortfolioItem() {
+  const title = $('p-title').value.trim();
+  const type  = $('p-type').value;
+  const date  = $('p-date').value || new Date().toISOString().slice(0,7);
+  if(!title) { toast('Enter a title','error'); return; }
+
+  const users = allUsers();
+  const me = users.find(u=>u.id===CU.id);
+  me.portfolio = me.portfolio||[];
+  me.portfolio.unshift({ id:'port'+Date.now(), title, type, date, verified:false });
+  saveUsers(users); CU=me;
+  addPoints(25);
+  closeModal('add-port-modal');
+  $('p-title').value='';
+  toast('Achievement added! +25 pts 🎉');
+  renderPortfolio(); refreshUI();
+}
+
+function saveSkill() {
+  const name  = $('new-skill-name').value.trim();
+  const level = Math.min(100,Math.max(1,parseInt($('new-skill-level').value)||50));
+  if(!name) { toast('Enter a skill name','error'); return; }
+
+  const users = allUsers();
+  const me = users.find(u=>u.id===CU.id);
+  me.skills = me.skills||[];
+  me.skills.push({ name, level });
+  saveUsers(users); CU=me;
+  $('new-skill-name').value=''; $('new-skill-level').value='';
+  $('add-skill-form').style.display='none';
+  addPoints(10);
+  toast('Skill added! +10 pts 💪');
+  renderPortfolio(); refreshUI();
+}
+
+// ── POINTS ────────────────────────────────────────────────────
+function addPoints(n) {
+  if (!CU) return;
+  const users = allUsers();
+  const me = users.find(u=>u.id===CU.id);
+  if (!me) return;
+  me.points = (me.points||0) + n;
+  saveUsers(users); CU=me;
+  const sp = $('stat-points'); if(sp) sp.textContent = me.points;
+  const pp = $('pf-points');   if(pp) pp.textContent   = me.points;
+}
+
+// ================================================================
+// KURA v3 — Phase 3, 4, 5
+// Direct Messages · Post Comments · AskKURA · Tribe Chat
+// Past Papers · Campus Events · Leaderboard · Push Notifications
+// ================================================================
+
+// ── SEED v3 data ─────────────────────────────────────────────
+function seedV3() {
+  if (DB.get('seededV3')) return;
+
+  DB.set('questions', [
+    { id:'q1', userId:'u1', body:'Can someone explain Big O notation in simple terms? I keep confusing O(log n) vs O(n log n) in my algorithms class.', subject:'Computer Science', year:'Year 2', votes:['u3','u4'], answers:[{ id:'a1', userId:'u3', body:'Great question! O(log n) means the algorithm halves the problem each step (like binary search). O(n log n) means you do that log n work n times — classic example is merge sort. Think of it like: log n = splitting a phonebook in half until found; n log n = doing that split for every page.', votes:['u1','u4'], accepted:true, createdAt:Date.now()-3600000 }], solved:true, createdAt:Date.now()-7200000 },
+    { id:'q2', userId:'u4', body:'In Contract Law, what is the difference between offer and invitation to treat? My textbook explanation is so confusing.', subject:'Law', year:'Year 1', votes:['u1'], answers:[], solved:false, createdAt:Date.now()-10800000 },
+    { id:'q3', userId:'u2', body:'Best resources for learning Calculus from scratch? I missed the first two weeks of Engineering Maths and feeling totally lost.', subject:'Mathematics', year:'Year 1', votes:['u3','u1','u4'], answers:[{ id:'a2', userId:'u1', body:'3Blue1Brown on YouTube — "Essence of Calculus" series. Start there before any textbook. Also Khan Academy for the basics. Once you have the visual intuition, Stewart Calculus makes much more sense.', votes:['u2','u3'], accepted:false, createdAt:Date.now()-9000000 }], solved:false, createdAt:Date.now()-14400000 },
+    { id:'q4', userId:'u3', body:'How do you revise Anatomy effectively? There is SO much to memorise and I feel like I forget things faster than I can learn them.', subject:'Medicine', year:'Year 2', votes:['u1','u2'], answers:[], solved:false, createdAt:Date.now()-18000000 },
+  ]);
+
+  DB.set('papers', [
+    { id:'pp1', userId:'u1', course:'Data Structures & Algorithms', subject:'Computer Science', uni:'Makerere University', year:'2023', sem:'Semester 2', link:'https://drive.google.com', downloads:47, createdAt:Date.now()-86400000*3 },
+    { id:'pp2', userId:'u4', course:'Constitutional Law', subject:'Law', uni:'Makerere University', year:'2023', sem:'Finals', link:'https://drive.google.com', downloads:34, createdAt:Date.now()-86400000*5 },
+    { id:'pp3', userId:'u3', course:'Anatomy & Physiology 2', subject:'Medicine', uni:'University of Dar es Salaam', year:'2022', sem:'Semester 1', link:'https://drive.google.com', downloads:61, createdAt:Date.now()-86400000*7 },
+    { id:'pp4', userId:'u2', course:'Engineering Mathematics 1', subject:'Engineering', uni:'University of Nairobi', year:'2023', sem:'Semester 1', link:'https://drive.google.com', downloads:28, createdAt:Date.now()-86400000*2 },
+    { id:'pp5', userId:'u1', course:'Introduction to Machine Learning', subject:'Computer Science', uni:'Makerere University', year:'2024', sem:'Finals', link:'https://drive.google.com', downloads:89, createdAt:Date.now()-86400000*1 },
+    { id:'pp6', userId:'u4', course:'Law of Contract', subject:'Law', uni:'Makerere University', year:'2022', sem:'Semester 2', link:'https://drive.google.com', downloads:42, createdAt:Date.now()-86400000*10 },
+  ]);
+
+  const today = new Date();
+  const d = (offset) => { const d=new Date(today); d.setDate(d.getDate()+offset); return d.toISOString().slice(0,10); };
+  DB.set('events', [
+    { id:'ev1', userId:'u1', title:'Makerere AI & Tech Hackathon 2025', desc:'48-hour hackathon open to all East African students. Build AI-powered solutions for local problems. Cash prizes + mentorship.', date:d(5), time:'08:00', cat:'hackathon', loc:'Makerere Innovation Hub', org:'Makerere University · All Welcome', rsvps:['u1','u3'], createdAt:Date.now()-86400000*2 },
+    { id:'ev2', userId:'u3', title:'East African Medical Students Summit', desc:'Annual summit connecting medical students across EA. Guest speakers, case presentations, networking dinner.', date:d(12), time:'09:00', cat:'academic', loc:'Serena Conference Centre, Kampala', org:'UDSM × Makerere Medical Society', rsvps:['u3','u4'], createdAt:Date.now()-86400000*3 },
+    { id:'ev3', userId:'u4', title:'Human Rights in East Africa — Panel Discussion', desc:'Law and social science students. Panelists from UHRC, FIDA Uganda, and African Centre for Justice.', date:d(3), time:'14:00', cat:'academic', loc:'Law Faculty Auditorium, Makerere', org:'Makerere Law Society', rsvps:['u4'], createdAt:Date.now()-86400000*1 },
+    { id:'ev4', userId:'u2', title:'Inter-University Football Tournament', desc:'8 universities competing. Come support your campus! Free entry. Food and music from 12pm.', date:d(8), time:'10:00', cat:'sports', loc:'Mandela National Stadium', org:'University Sports Federation', rsvps:['u2','u1'], createdAt:Date.now()-86400000*4 },
+  ]);
+
+  DB.set('messages', {});   // { conversationId: [ {id, senderId, body, ts} ] }
+  DB.set('notifications', []); // [ {id, type, body, userId, read, ts} ]
+  DB.set('seededV3', true);
+}
+
+// ── NOTIFICATIONS ────────────────────────────────────────────
+const allNotifs   = () => DB.all('notifications');
+function addNotif(type, body) {
+  const n = { id:'n'+Date.now(), type, body, userId:CU?.id, read:false, ts:Date.now() };
+  DB.push('notifications', n);
+  updateNotifBadge();
+}
+function updateNotifBadge() {
+  const unread = allNotifs().filter(n=>!n.read).length;
+  ['notif-dot'].forEach(id => { const el=$(id); if(el) el.style.display = unread>0?'block':'none'; });
+}
+function openNotifPanel() {
+  renderNotifs();
+  $('notif-overlay').classList.add('open');
+}
+function closeNotifPanel() { $('notif-overlay').classList.remove('open'); }
+function closeNotifIfBack(e) { if(e.target.id==='notif-overlay') closeNotifPanel(); }
+function markAllRead() {
+  const notifs = allNotifs().map(n=>({...n,read:true}));
+  DB.set('notifications', notifs);
+  updateNotifBadge();
+  renderNotifs();
+}
+function renderNotifs() {
+  const notifs = allNotifs();
+  const icons = { dm:'💬', comment:'💬', like:'❤️', answer:'💡', event:'📅', tribe:'📚', points:'⭐' };
+  $('notif-list').innerHTML = notifs.length
+    ? notifs.map(n=>`
+      <div class="notif-item ${n.read?'':'unread'}" onclick="markNotifRead('${n.id}')">
+        <div style="font-size:20px;flex-shrink:0">${icons[n.type]||'🔔'}</div>
+        <div class="flex-1">
+          <div class="text-sm" style="line-height:1.5">${n.body}</div>
+          <div class="text-xs text-muted mt-4">${timeAgo(n.ts)}</div>
+        </div>
+        ${!n.read ? '<div class="notif-dot"></div>' : ''}
+      </div>`).join('')
+    : '<div class="text-muted text-sm text-center" style="padding:40px 0">You're all caught up! 🎉</div>';
+}
+function markNotifRead(id) {
+  const notifs = allNotifs();
+  const n = notifs.find(x=>x.id===id);
+  if(n) { n.read=true; DB.set('notifications',notifs); updateNotifBadge(); renderNotifs(); }
+}
+
+// ── PUSH NOTIFICATIONS (Web Push API) ────────────────────────
+async function requestPushPermission() {
+  if (!('Notification' in window)) { toast('Push notifications not supported','error'); return; }
+  const perm = await Notification.requestPermission();
+  if (perm === 'granted') {
+    toast('Push notifications enabled! 🔔');
+    addNotif('points', 'Push notifications enabled — you'll never miss a message or deadline.');
+    DB.set('pushEnabled:'+CU.id, true);
+  } else {
+    toast('Notifications blocked. Enable in browser settings.');
+  }
+}
+function sendPushIfEnabled(title, body) {
+  if (DB.get('pushEnabled:'+CU?.id) && Notification.permission === 'granted') {
+    new Notification('KURA — '+title, { body, icon: 'icons/icon-192.png', badge: 'icons/icon-72.png' });
+  }
+}
+
+// ── DIRECT MESSAGES ─────────────────────────────────────────
+let activeDMUserId = null;
+function convId(a, b) { return [a,b].sort().join(':'); }
+function allMessages() { return DB.get('messages') || {}; }
+function getConv(uid) { const msgs = allMessages(); return msgs[convId(CU.id, uid)] || []; }
+function saveConv(uid, arr) { const msgs = allMessages(); msgs[convId(CU.id,uid)] = arr; DB.set('messages', msgs); }
+
+function goTab_messages() { renderConvList(); }
+function renderConvList() {
+  const others = allUsers().filter(u=>u.id!==CU.id);
+  const msgs = allMessages();
+  const convs = others.map(u => {
+    const key = convId(CU.id, u.id);
+    const thread = msgs[key] || [];
+    const last = thread[thread.length-1];
+    return { user:u, last, ts: last?.ts||0 };
+  }).filter(c=>c.last).sort((a,b)=>b.ts-a.ts);
+
+  $('conv-list').innerHTML = convs.length
+    ? convs.map(c=>`
+      <div class="conv-item" onclick="openDM('${c.user.id}')">
+        <div class="avatar av-md" style="background:${c.user.color}"><span style="color:white;font-weight:700;font-size:13px">${initials(c.user.name)}</span></div>
+        <div class="flex-1" style="min-width:0">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-sm">${c.user.name}</span>
+            <span class="text-xs text-muted">${timeAgo(c.last.ts)}</span>
+          </div>
+          <div class="text-sm text-muted mt-4" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.last.body}</div>
+        </div>
+      </div>`)
+      .join('')
+    : `<div class="text-center" style="padding:60px 20px">
+        <div style="font-size:48px;margin-bottom:12px">💬</div>
+        <div class="f-serif" style="font-size:18px;font-weight:700;color:var(--forest);margin-bottom:8px">No messages yet</div>
+        <div class="text-muted text-sm mb-20">Start a conversation with a student</div>
+        <button class="btn btn-primary" onclick="openNewDM()">Find someone to message</button>
+      </div>`;
+}
+
+function openDM(userId) {
+  const u = getUser(userId);
+  if (!u) return;
+  activeDMUserId = userId;
+  $('dm-name').textContent = u.name;
+  $('dm-uni').textContent = u.university + ' · ' + u.course;
+  $('dm-av').style.background = u.color;
+  $('dm-av-letter').textContent = initials(u.name)[0];
+  renderDMThread();
+  $('dm-overlay').classList.add('open');
+  setTimeout(()=>{ const el=$('dm-messages'); if(el) el.scrollTop = el.scrollHeight; }, 100);
+}
+function closeDM() { $('dm-overlay').classList.remove('open'); activeDMUserId=null; if(currentTab==='messages') renderConvList(); }
+function closeDMIfBack(e) { if(e.target.id==='dm-overlay') closeDM(); }
+
+function renderDMThread() {
+  if (!activeDMUserId) return;
+  const thread = getConv(activeDMUserId);
+  $('dm-messages').innerHTML = thread.map(m=>{
+    const mine = m.senderId === CU.id;
+    return `<div class="dm-msg ${mine?'mine':'theirs'}">
+      <div>${m.body}</div>
+      <div style="font-size:10px;opacity:0.55;margin-top:3px;text-align:${mine?'right':'left'}">${timeAgo(m.ts)}</div>
+    </div>`;
+  }).join('') || '<div class="text-center text-muted text-sm" style="padding:30px 0">Say hello! 👋</div>';
+  setTimeout(()=>{ const el=$('dm-messages'); if(el) el.scrollTop = el.scrollHeight; }, 50);
+}
+
+function sendDM() {
+  const inp = $('dm-input');
+  const body = inp?.value?.trim();
+  if (!body || !activeDMUserId) return;
+  const thread = getConv(activeDMUserId);
+  const msg = { id:'msg'+Date.now(), senderId:CU.id, body, ts:Date.now() };
+  thread.push(msg);
+  saveConv(activeDMUserId, thread);
+  inp.value = '';
+  renderDMThread();
+  addNotif('dm', `You messaged ${getUser(activeDMUserId)?.name}`);
+  sendPushIfEnabled('New message', body);
+}
+
+function openNewDM() {
+  $('dm-search').value = '';
+  renderDMSearch('');
+  openModal('new-dm-modal');
+}
+function renderDMSearch(q) {
+  const lower = q.toLowerCase();
+  const users = allUsers().filter(u=>u.id!==CU.id && (!q || u.name.toLowerCase().includes(lower) || u.university.toLowerCase().includes(lower)));
+  $('dm-search-results').innerHTML = users.slice(0,6).map(u=>`
+    <div class="flex items-center gap-12 p-12" style="border-radius:10px;cursor:pointer;transition:background 0.18s" onmouseover="this.style.background='var(--sand)'" onmouseout="this.style.background=''" onclick="closeModal('new-dm-modal');openDM('${u.id}')">
+      <div class="avatar av-sm" style="background:${u.color}"><span style="color:white;font-size:10px;font-weight:700">${initials(u.name)}</span></div>
+      <div class="flex-1"><div class="font-semibold text-sm">${u.name}</div><div class="text-xs text-muted">${u.course} · ${u.university}</div></div>
+      <span style="font-size:18px">→</span>
+    </div>`).join('') || '<div class="text-muted text-sm text-center" style="padding:20px 0">No students found</div>';
+}
+
+// ── ASK KURA ─────────────────────────────────────────────────
+let askFilter = 'all';
+const allQuestions = () => DB.all('questions');
+
+function renderAskKura() {
+  let qs = allQuestions();
+  if (askFilter === 'unsolved') qs = qs.filter(q=>!q.solved);
+  else if (askFilter !== 'all') qs = qs.filter(q=>q.subject===askFilter);
+
+  $('ask-list').innerHTML = qs.map(q=>{
+    const u = getUser(q.userId);
+    return `<div class="q-card ${q.solved?'solved':''}" onclick="openQuestion('${q.id}')">
+      <div class="flex justify-between items-start mb-8">
+        <div class="flex items-center gap-8 flex-wrap">
+          <span class="pill pill-bark">${q.subject}</span>
+          <span class="pill pill-blue">${q.year}</span>
+          ${q.solved ? '<span class="pill pill-amber">✓ Solved</span>' : '<span class="pill pill-red">Unsolved</span>'}
+        </div>
+        <span class="text-xs text-muted flex-shrink-0">${timeAgo(q.createdAt)}</span>
+      </div>
+      <div class="font-medium" style="font-size:15px;line-height:1.5;margin-bottom:10px">${q.body}</div>
+      <div class="flex items-center gap-14">
+        <div class="flex items-center gap-8">
+          <div class="avatar av-xs" style="background:${u?.color||'#4A8C5C'}"><span style="color:white;font-size:9px;font-weight:700">${u?initials(u.name):'?'}</span></div>
+          <span class="text-xs text-muted">${u?.name||'Student'}</span>
+        </div>
+        <span class="text-xs text-muted">▲ ${(q.votes||[]).length} votes</span>
+        <span class="text-xs text-muted">💬 ${(q.answers||[]).length} answer${q.answers?.length!==1?'s':''}</span>
+      </div>
+    </div>`;
+  }).join('') || '<div class="text-muted text-sm text-center" style="padding:40px 0">No questions yet in this category.</div>';
+}
+
+function filterAsk(f, btn) {
+  askFilter = f;
+  document.querySelectorAll('#ask-filters .btn').forEach(b=>b.className='btn btn-sm btn-ghost');
+  btn.className='btn btn-sm btn-primary';
+  renderAskKura();
+}
+
+function submitQuestion() {
+  const body    = $('q-body').value.trim();
+  const subject = $('q-subject').value;
+  const year    = $('q-year').value;
+  if (!body) { toast('Write your question!','error'); return; }
+  const q = { id:'q'+Date.now(), userId:CU.id, body, subject, year, votes:[], answers:[], solved:false, createdAt:Date.now() };
+  DB.push('questions', q);
+  addPoints(10);
+  closeModal('ask-modal');
+  $('q-body').value = '';
+  toast('Question posted! +10 pts 💡');
+  addNotif('comment', 'Your question is live — students are notified!');
+  sendPushIfEnabled('Question posted', 'Students will answer your question soon.');
+  renderAskKura();
+}
+
+function openQuestion(id) {
+  const qs = allQuestions();
+  const q = qs.find(x=>x.id===id);
+  if (!q) return;
+  const u = getUser(q.userId);
+  const myVote = (q.votes||[]).includes(CU.id);
+
+  $('post-detail-content').innerHTML = `
+    <div class="flex justify-between items-start mb-14">
+      <div class="flex items-center gap-8 flex-wrap">
+        <span class="pill pill-bark">${q.subject}</span>
+        <span class="pill pill-blue">${q.year}</span>
+        ${q.solved?'<span class="pill pill-amber">✓ Solved</span>':''}
+      </div>
+      <button class="modal-x" onclick="$('post-overlay').classList.remove('open')">✕</button>
+    </div>
+    <div style="font-size:16px;font-weight:600;line-height:1.5;margin-bottom:12px">${q.body}</div>
+    <div class="flex items-center gap-12 mb-14">
+      <button class="vote-btn ${myVote?'voted':''}" onclick="voteQuestion('${q.id}')">▲ ${(q.votes||[]).length} upvote${q.votes?.length!==1?'s':''}</button>
+      <div class="flex items-center gap-8">
+        <div class="avatar av-xs" style="background:${u?.color||'#4A8C5C'}"><span style="color:white;font-size:9px;font-weight:700">${u?initials(u.name):'?'}</span></div>
+        <span class="text-xs text-muted">${u?.name||'Student'} · ${timeAgo(q.createdAt)}</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-title">${(q.answers||[]).length} Answer${q.answers?.length!==1?'s':''}</div>
+    <div class="flex flex-col gap-12 mb-16" id="answers-${q.id}">
+      ${(q.answers||[]).map(a=>{
+        const au=getUser(a.userId);
+        const av=(a.votes||[]).includes(CU.id);
+        return `<div class="answer-card ${a.accepted?'accepted':''}">
+          ${a.accepted?'<div class="flex items-center gap-6 mb-8"><span style="color:var(--leaf);font-size:12px;font-weight:600">✓ Accepted Answer</span></div>':''}
+          <div class="flex items-center gap-10 mb-10">
+            <div class="avatar av-xs" style="background:${au?.color||'#4A8C5C'}"><span style="color:white;font-size:9px;font-weight:700">${au?initials(au.name):'?'}</span></div>
+            <div class="text-sm font-semibold">${au?.name||'Student'}</div>
+            <div class="text-xs text-muted">${timeAgo(a.createdAt)}</div>
+          </div>
+          <div style="font-size:14px;line-height:1.65;margin-bottom:10px">${a.body}</div>
+          <div class="flex gap-8">
+            <button class="vote-btn ${av?'voted':''}" onclick="voteAnswer('${q.id}','${a.id}')">▲ ${(a.votes||[]).length}</button>
+            ${q.userId===CU.id&&!a.accepted?`<button class="btn btn-sm btn-ghost" style="font-size:11px" onclick="acceptAnswer('${q.id}','${a.id}')">✓ Accept</button>`:''}
+          </div>
+        </div>`;
+      }).join('') || '<div class="text-xs text-muted">No answers yet. Be the first to help!</div>'}
+    </div>
+    <div class="section-title">Your Answer</div>
+    <div class="flex flex-col gap-8">
+      <textarea class="input" id="ans-input-${q.id}" rows="3" placeholder="Share what you know. Be specific and clear."></textarea>
+      <button class="btn btn-primary" onclick="submitAnswer('${q.id}')">Post Answer +15 pts 💡</button>
+    </div>`;
+
+  $('post-overlay').classList.add('open');
+}
+
+function voteQuestion(qid) {
+  const qs = allQuestions();
+  const q = qs.find(x=>x.id===qid);
+  if (!q) return;
+  q.votes = q.votes||[];
+  const idx = q.votes.indexOf(CU.id);
+  if (idx>=0) q.votes.splice(idx,1);
+  else { q.votes.push(CU.id); addPoints(2); }
+  DB.set('questions', qs);
+  openQuestion(qid); renderAskKura();
+}
+
+function voteAnswer(qid, aid) {
+  const qs = allQuestions();
+  const q = qs.find(x=>x.id===qid);
+  const a = q?.answers?.find(x=>x.id===aid);
+  if (!a) return;
+  a.votes = a.votes||[];
+  const idx = a.votes.indexOf(CU.id);
+  if (idx>=0) a.votes.splice(idx,1);
+  else { a.votes.push(CU.id); addPoints(3); addNotif('answer', `Someone upvoted your answer on "${q.body.slice(0,40)}..."`); }
+  DB.set('questions', qs);
+  openQuestion(qid);
+}
+
+function acceptAnswer(qid, aid) {
+  const qs = allQuestions();
+  const q = qs.find(x=>x.id===qid);
+  if (!q) return;
+  q.answers.forEach(a => a.accepted = (a.id===aid));
+  q.solved = true;
+  DB.set('questions', qs);
+  addPoints(5);
+  toast('Answer accepted! Question marked solved ✓');
+  addNotif('answer', 'Your answer was accepted as the best answer! +15 pts');
+  openQuestion(qid); renderAskKura();
+}
+
+function submitAnswer(qid) {
+  const body = $('ans-input-'+qid)?.value?.trim();
+  if (!body) { toast('Write an answer first!','error'); return; }
+  const qs = allQuestions();
+  const q = qs.find(x=>x.id===qid);
+  if (!q) return;
+  q.answers = q.answers||[];
+  q.answers.push({ id:'a'+Date.now(), userId:CU.id, body, votes:[], accepted:false, createdAt:Date.now() });
+  DB.set('questions', qs);
+  addPoints(15);
+  toast('Answer posted! +15 pts 💡');
+  addNotif('answer', `You answered: "${q.body.slice(0,50)}..."`);
+  sendPushIfEnabled('Answer posted', 'Your answer is live on AskKURA!');
+  openQuestion(qid); renderAskKura();
+}
+
+// ── TRIBE CHAT ────────────────────────────────────────────────
+let activeChatTribeId = null;
+function allTribeMessages() { return DB.get('tribe_messages') || {}; }
+function getTribeChat(tid) { const msgs = allTribeMessages(); return msgs[tid] || []; }
+function saveTribeChat(tid, arr) { const msgs = allTribeMessages(); msgs[tid] = arr; DB.set('tribe_messages', msgs); }
+
+function openTribeChat(tribeId) {
+  const tribe = allTribes().find(t=>t.id===tribeId);
+  if (!tribe) return;
+  activeChatTribeId = tribeId;
+  $('chat-tribe-name').textContent = tribe.name;
+  $('chat-tribe-emoji').textContent = tribe.emoji;
+  $('chat-member-count').textContent = tribe.members.length + ' members';
+  renderChatMessages();
+  $('chat-overlay').classList.add('open');
+  setTimeout(()=>{ const el=$('chat-messages'); if(el) el.scrollTop = el.scrollHeight; }, 100);
+}
+function closeChat() { $('chat-overlay').classList.remove('open'); activeChatTribeId=null; }
+function closeChatIfBack(e) { if(e.target.id==='chat-overlay') closeChat(); }
+
+function renderChatMessages() {
+  if (!activeChatTribeId) return;
+  const msgs = getTribeChat(activeChatTribeId);
+  $('chat-messages').innerHTML = msgs.map(m=>{
+    const mine = m.senderId === CU.id;
+    const u = getUser(m.senderId);
+    return `<div class="chat-msg ${mine?'mine':'theirs'}">
+      ${!mine ? `<div class="avatar av-xs" style="background:${u?.color||'#4A8C5C'}"><span style="color:white;font-size:9px;font-weight:700">${u?initials(u.name):'?'}</span></div>` : ''}
+      <div>
+        ${!mine ? `<div class="text-xs text-muted mb-3">${u?.name||'Student'}</div>` : ''}
+        <div class="chat-bubble">${m.body}</div>
+        <div style="font-size:10px;opacity:0.5;margin-top:3px;text-align:${mine?'right':'left'}">${timeAgo(m.ts)}</div>
+      </div>
+    </div>`;
+  }).join('') || '<div class="text-center text-muted text-sm" style="padding:40px 0">No messages yet. Start the conversation! 👋</div>';
+  setTimeout(()=>{ const el=$('chat-messages'); if(el) el.scrollTop = el.scrollHeight; }, 50);
+}
+
+function sendChatMsg() {
+  const inp = $('chat-input');
+  const body = inp?.value?.trim();
+  if (!body || !activeChatTribeId) return;
+  const msgs = getTribeChat(activeChatTribeId);
+  msgs.push({ id:'cm'+Date.now(), senderId:CU.id, body, ts:Date.now() });
+  saveTribeChat(activeChatTribeId, msgs);
+  inp.value = '';
+  renderChatMessages();
+  addNotif('tribe', `You sent a message in tribe chat`);
+}
+
+// ── PAST PAPERS ──────────────────────────────────────────────
+let papersFilter = 'all';
+const allPapers = () => DB.all('papers');
+
+function renderPapers() {
+  let papers = allPapers();
+  if (papersFilter !== 'all') papers = papers.filter(p=>p.subject===papersFilter);
+  papers.sort((a,b)=>b.downloads-a.downloads);
+
+  $('papers-list').innerHTML = papers.map(p=>{
+    const u = getUser(p.userId);
+    return `<div class="paper-card" onclick="downloadPaper('${p.id}')">
+      <div class="paper-icon">📄</div>
+      <div class="flex-1" style="min-width:0">
+        <div class="font-semibold" style="font-size:14px;line-height:1.3">${p.course}</div>
+        <div class="paper-meta">
+          <span class="pill pill-bark">${p.subject}</span>
+          <span class="pill pill-blue">${p.year}</span>
+          <span class="pill pill-green">${p.sem}</span>
+        </div>
+        <div class="text-xs text-muted mt-6">${p.uni} · Uploaded by ${u?.name||'Student'} · ${p.downloads} downloads</div>
+      </div>
+      <button class="btn btn-primary btn-sm" style="flex-shrink:0">↓ Get</button>
+    </div>`;
+  }).join('') || '<div class="text-muted text-sm text-center" style="padding:40px 0">No papers in this subject yet.<br>Be the first to upload!</div>';
+}
+
+function filterPapers(f, btn) {
+  papersFilter = f;
+  document.querySelectorAll('#papers-filters .btn').forEach(b=>b.className='btn btn-sm btn-ghost');
+  btn.className='btn btn-sm btn-primary';
+  renderPapers();
+}
+
+function downloadPaper(id) {
+  const papers = allPapers();
+  const p = papers.find(x=>x.id===id);
+  if (!p) return;
+  p.downloads = (p.downloads||0)+1;
+  DB.set('papers', papers);
+  addPoints(2);
+  if (p.link && p.link.startsWith('http')) window.open(p.link,'_blank');
+  toast('Opening paper... +2 pts 📄');
+  renderPapers();
+}
+
+function uploadPaper() {
+  const course   = $('pp-course').value.trim();
+  const subject  = $('pp-subject').value;
+  const year     = $('pp-year').value;
+  const uni      = $('pp-uni').value.trim();
+  const sem      = $('pp-sem').value;
+  const link     = $('pp-link').value.trim();
+  if (!course||!uni) { toast('Course and university required','error'); return; }
+
+  const paper = { id:'pp'+Date.now(), userId:CU.id, course, subject, uni, year, sem, link:link||'#', downloads:0, createdAt:Date.now() };
+  DB.push('papers', paper);
+  addPoints(50);
+  closeModal('upload-paper-modal');
+  ['pp-course','pp-uni','pp-link'].forEach(id=>{ if($(id)) $(id).value=''; });
+  toast('Paper uploaded! +50 pts 🎉');
+  addNotif('points', `You uploaded "${course}" — students will thank you!`);
+  renderPapers();
+}
+
+// ── CAMPUS EVENTS ─────────────────────────────────────────────
+let eventsFilter = 'all';
+const allEvents = () => DB.all('events');
+
+function renderEvents() {
+  let evs = allEvents();
+  if (eventsFilter === 'my-uni') evs = evs.filter(e=>{ const u=getUser(e.userId); return u&&u.university===CU.university; });
+  else if (eventsFilter !== 'all') evs = evs.filter(e=>e.cat===eventsFilter);
+  evs.sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+  const catEmojis = { hackathon:'💻', academic:'📖', social:'🎉', sports:'⚽', other:'📌' };
+  $('events-list').innerHTML = evs.map(e=>{
+    const u = getUser(e.userId);
+    const dateObj = new Date(e.date+'T'+e.time);
+    const rsvpd = (e.rsvps||[]).includes(CU.id);
+    const dd = dateObj.getDate();
+    const mn = dateObj.toLocaleString('en',{month:'short'});
+    return `<div class="event-card">
+      <div class="flex gap-14 items-start">
+        <div class="event-date-badge">
+          <div style="font-size:18px;font-weight:900;font-family:'Fraunces',serif;line-height:1">${dd}</div>
+          <div style="font-size:10px;opacity:0.7;text-transform:uppercase">${mn}</div>
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center gap-8 mb-6 flex-wrap">
+            <span class="pill pill-amber">${catEmojis[e.cat]||'📌'} ${e.cat}</span>
+          </div>
+          <div class="f-serif font-bold" style="font-size:16px;color:var(--forest);line-height:1.3">${e.title}</div>
+          <div class="text-sm text-muted mt-6 mb-8" style="line-height:1.5">${e.desc}</div>
+          <div class="flex items-center gap-12 flex-wrap">
+            <span class="text-xs text-muted">🕐 ${e.time}</span>
+            <span class="text-xs text-muted">📍 ${e.loc}</span>
+            <span class="text-xs text-muted">👥 ${(e.rsvps||[]).length} going</span>
+          </div>
+          <div class="text-xs text-muted mt-4">Organized by ${e.org}</div>
+        </div>
+      </div>
+      <div class="flex gap-8 mt-12">
+        <button class="btn btn-sm ${rsvpd?'btn-amber':'btn-primary'}" onclick="rsvpEvent('${e.id}',event)">${rsvpd?'✓ Going':'RSVP'}</button>
+        <button class="btn btn-sm btn-ghost" onclick="shareEvent('${e.id}')">Share</button>
+        ${u?.id===CU.id?`<button class="btn btn-sm btn-ghost" style="margin-left:auto;color:var(--danger)" onclick="deleteEvent('${e.id}')">Delete</button>`:''}
+      </div>
+    </div>`;
+  }).join('') || '<div class="text-muted text-sm text-center" style="padding:40px 0">No events found. Post one!</div>';
+}
+
+function filterEvents(f, btn) {
+  eventsFilter = f;
+  document.querySelectorAll('#ev-filters .btn').forEach(b=>b.className='btn btn-sm btn-ghost');
+  btn.className='btn btn-sm btn-primary';
+  renderEvents();
+}
+
+function rsvpEvent(id, e) {
+  e.stopPropagation();
+  const evs = allEvents();
+  const ev = evs.find(x=>x.id===id);
+  if (!ev) return;
+  ev.rsvps = ev.rsvps||[];
+  const idx = ev.rsvps.indexOf(CU.id);
+  if (idx>=0) { ev.rsvps.splice(idx,1); toast('RSVP removed'); }
+  else { ev.rsvps.push(CU.id); addPoints(5); toast('RSVP confirmed! +5 pts 📅'); addNotif('event',`You're going to "${ev.title}"!`); sendPushIfEnabled('Event RSVP', 'You're going to '+ev.title); }
+  DB.set('events', evs);
+  renderEvents();
+}
+
+function shareEvent(id) {
+  const ev = allEvents().find(x=>x.id===id);
+  toast(`Sharing "${ev?.title}" — link copied! 🔗`);
+}
+
+function deleteEvent(id) {
+  const evs = allEvents().filter(x=>x.id!==id);
+  DB.set('events', evs);
+  toast('Event deleted');
+  renderEvents();
+}
+
+function createEvent() {
+  const title = $('ev-title').value.trim();
+  const desc  = $('ev-desc').value.trim();
+  const date  = $('ev-date').value;
+  const time  = $('ev-time').value;
+  const cat   = $('ev-cat').value;
+  const loc   = $('ev-loc').value.trim();
+  const org   = $('ev-org').value.trim() || CU.university;
+  if (!title||!date||!loc) { toast('Title, date and location required','error'); return; }
+
+  const ev = { id:'ev'+Date.now(), userId:CU.id, title, desc, date, time, cat, loc, org, rsvps:[CU.id], createdAt:Date.now() };
+  DB.push('events', ev);
+  addPoints(30);
+  closeModal('create-event-modal');
+  ['ev-title','ev-desc','ev-date','ev-loc','ev-org'].forEach(id=>{ if($(id)) $(id).value=''; });
+  toast('Event posted! +30 pts 📅');
+  addNotif('event', `Your event "${title}" is live!`);
+  renderEvents();
+}
+
+// ── LEADERBOARD ──────────────────────────────────────────────
+let lbFilter = 'all';
+
+function renderLeaderboard() {
+  let users = allUsers();
+  if (lbFilter === 'my-uni') users = users.filter(u=>u.university===CU.university);
+
+  let sorted;
+  if (lbFilter === 'streak') {
+    sorted = users.map(u=>({...u, score: DB.get('streak:'+u.id)||0, label: 'day streak 🔥'})).sort((a,b)=>b.score-a.score);
+  } else if (lbFilter === 'helpers') {
+    sorted = users.map(u=>({...u, score: allQuestions().reduce((s,q)=>s+(q.answers||[]).filter(a=>a.userId===u.id).length,0), label: 'answers 💡'})).sort((a,b)=>b.score-a.score);
+  } else {
+    sorted = [...users].sort((a,b)=>b.points-a.points).map(u=>({...u, score:u.points, label:'pts'}));
+  }
+
+  const myRank = sorted.findIndex(u=>u.id===CU.id)+1;
+  const me = sorted.find(u=>u.id===CU.id);
+  const rankEl = $('my-rank-text'); if(rankEl) rankEl.textContent = myRank>0 ? `Your Rank: #${myRank}` : 'Not ranked yet';
+  const subEl  = $('my-rank-sub');  if(subEl)  subEl.textContent  = myRank===1 ? '🏆 You're #1!' : myRank<=5 ? `Top 5 — keep going!` : `Earn more points to climb`;
+  const ptsEl  = $('my-rank-pts');  if(ptsEl)  ptsEl.textContent  = me ? me.score+' '+me.label.split(' ')[0] : '—';
+
+  const rankClasses = ['gold','silver','bronze'];
+  $('lb-list').innerHTML = sorted.slice(0,20).map((u,i)=>`
+    <div class="lb-row ${u.id===CU.id?'':''}">
+      <div class="lb-rank ${rankClasses[i]||''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</div>
+      <div class="avatar av-md" style="background:${u.color}"><span style="color:white;font-weight:700;font-size:13px">${initials(u.name)}</span></div>
+      <div class="flex-1">
+        <div class="font-semibold text-sm">${u.name} ${u.id===CU.id?'<span class="pill pill-green" style="font-size:10px">You</span>':''}</div>
+        <div class="text-xs text-muted">${u.university}</div>
+      </div>
+      <div class="text-right">
+        <div class="f-serif font-bold" style="color:var(--forest)">${u.score.toLocaleString()}</div>
+        <div class="text-xs text-muted">${u.label}</div>
+      </div>
+    </div>`).join('');
+}
+
+function filterLB(f, btn) {
+  lbFilter = f;
+  document.querySelectorAll('#lb-filters .btn').forEach(b=>b.className='btn btn-sm btn-ghost');
+  btn.className='btn btn-sm btn-primary';
+  renderLeaderboard();
+}
+
+// ── PATCH: update goTab renders map + tribe chat button ──────
+// (handled by updating goTab renders below)
+
+// ── NOTIFICATIONS ────────────────────────────────────────────
+
+// ── MODALS ────────────────────────────────────────────────────
+function openModal(id)  { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); }
+function closeOnBack(e, id) { if(e.target.id===id) closeModal(id); }
+
+// ── TOAST ────────────────────────────────────────────────────
+function toast(msg, type='ok') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type==='ok'?'✅':'❌'}</span> ${msg}`;
+  $('toast-wrap').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity 0.3s'; setTimeout(()=>el.remove(),300); }, 3000);
+}
+
+// ── BOOT ─────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', ()=>{
+  seedIfEmpty();
+  seedV3();
+  const sessionUserId = DB.get('session');
+  if (sessionUserId) {
+    const found = allUsers().find(u=>u.id===sessionUserId);
+    if (found) {
+      CU = found;
+      enterApp();
+      return;
+    }
+  }
+  // No valid session — show auth screen
+  $('auth-screen').classList.remove('hidden');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+});
+</script>
+</body>
+</html>
